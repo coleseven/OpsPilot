@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 — 2026-07-26
+
+- Added an explicit optimistic-revision workflow state machine with typed
+  actors, preconditions, transition events, and safe escalation paths.
+- Added strict triage, evidence, investigation, and workflow-limit contracts.
+- Added authenticated approval endpoints that derive reviewer identity and
+  authority exclusively from trusted server-side token mappings.
+- Added all-or-nothing, redacted environment configuration for a local reviewer.
+- Added exact `+1` durable workflow snapshot persistence and database-backed
+  approval decisions across request sessions.
+- Added a complete deterministic stale-DNS workflow with a hard approval pause,
+  exact remediation, fresh independent verification, and bounded tool calls.
+- Covered approval rejection, stale-state invalidation, diagnostic budget
+  exhaustion, illegal transitions, revision conflicts, and durable history.
+- Reached 84 passing tests and 88%+ branch-aware coverage.
+
 ## 0.2.0 — 2026-07-26
 
 - Added a FastAPI application factory with liveness/readiness probes,

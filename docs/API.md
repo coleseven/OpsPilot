@@ -22,6 +22,9 @@ served at `/api/openapi.json`.
 | `GET` | `/api/simulator/state` | Inspect fault, revision, and state counts |
 | `POST` | `/api/simulator/reset` | Privileged deterministic reset |
 | `POST` | `/api/simulator/faults/{scenario}` | Privileged fault injection |
+| `GET` | `/api/approvals/{approval_id}` | Retrieve an approval as an authenticated reviewer |
+| `POST` | `/api/approvals/{approval_id}/approve` | Approve using server-derived identity and level |
+| `POST` | `/api/approvals/{approval_id}/reject` | Reject using server-derived identity |
 
 The two state-changing simulator controls are test-environment controls, not
 remediation endpoints. They are disabled unless both
@@ -29,6 +32,19 @@ remediation endpoints. They are disabled unless both
 An enabled request must send that secret in `X-Admin-Token`. Reset or fault
 injection advances the simulator revision and therefore invalidates older
 action approvals.
+
+Approval endpoints use an `Authorization: Bearer ...` credential mapped by
+trusted server configuration to an actor ID and approval level. Approve/reject
+bodies must be `{}`. Supplying identity or level fields is rejected with `422`.
+Missing or invalid credentials return `401`; unknown approvals return `404`;
+separation-of-duties, insufficient authority, expiry, and duplicate decisions
+return `409`.
+
+For a single local reviewer, configure all three values together:
+`OPSPILOT_APPROVER_TOKEN`, `OPSPILOT_APPROVER_ACTOR_ID`, and
+`OPSPILOT_APPROVER_LEVEL` (`operator` or `admin`). Partial configuration fails
+startup validation. The token is stored as a redacted secret in application
+settings and must contain at least 16 characters.
 
 ## Storage
 

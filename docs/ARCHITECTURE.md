@@ -3,9 +3,10 @@
 ## Status and intent
 
 This document defines the implemented and target architecture for OpsPilot.
-Phases 1 and 2 provide the deterministic simulator, typed contracts, gateway,
-role and approval policy, FastAPI boundary, SQLAlchemy persistence, Alembic
-migration, durable audit adapters, and tests. Workflow agents, retrieval,
+Phases 1 through 3 provide the deterministic simulator, typed contracts,
+gateway, role and approval policy, FastAPI boundary, SQLAlchemy persistence,
+Alembic migration, durable audit adapters, explicit state machine, and first
+complete stale-DNS workflow. Model-provider workflow variants, retrieval,
 frontend, evaluation harness, and deployment remain target-state components.
 Detailed status belongs in the README and dated development log.
 
@@ -67,9 +68,11 @@ logs, simulator controls, and evaluations.
 
 ### Workflow orchestrator
 
-The orchestrator owns the incident state machine. An explicit Python state
-machine is preferred initially so transitions, preconditions, actors, failure
-paths, and audit events remain easy to inspect and test.
+The implemented orchestrator owns an explicit Python state machine so
+transitions, optimistic revisions, preconditions, actors, failure paths, and
+audit events remain easy to inspect and test. Phase 3 exercises the complete
+stale-DNS path deterministically; the other four fault families use the same
+boundaries in later work.
 
 The orchestrator:
 
@@ -84,7 +87,7 @@ The orchestrator:
 Model output may recommend a transition, but application code decides whether
 that transition is valid.
 
-### Role-separated AI workflow
+### Role-separated workflow
 
 | Role | Primary responsibility | Tool access |
 |---|---|---|
@@ -94,7 +97,9 @@ that transition is valid.
 | Verifier | Compare fresh post-action evidence with the prior state | Read-only diagnostic and retrieval tools |
 
 The remediation executor is deterministic application code behind the tool
-gateway, not an unconstrained agent role.
+gateway, not an unconstrained agent role. Phase 3 role behavior is deterministic
+and produces the same strict artifacts expected from future model-backed
+providers.
 
 ### Tool gateway
 

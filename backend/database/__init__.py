@@ -25,6 +25,11 @@ from .session import (
     create_engine_and_session_factory,
     session_scope,
 )
+from .workflow import (
+    SQLAlchemyWorkflowStateRepository,
+    WorkflowStateConflictError,
+    WorkflowStateNotFoundError,
+)
 
 __all__ = [
     "ApprovalRecord",
@@ -39,9 +44,12 @@ __all__ = [
     "SQLAlchemyTicketRepository",
     "SQLAlchemyTicketService",
     "SQLAlchemyToolCallAuditSink",
+    "SQLAlchemyWorkflowStateRepository",
     "SessionFactory",
     "TicketRecord",
     "ToolCallRecord",
+    "WorkflowStateConflictError",
+    "WorkflowStateNotFoundError",
     "WorkflowStateRecord",
     "create_all",
     "create_engine_and_session_factory",

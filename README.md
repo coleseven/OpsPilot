@@ -5,12 +5,12 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 2 - backend API and persistence foundation complete.**
-> The repository contains the deterministic core plus a FastAPI service,
-> SQLAlchemy repositories, an initial Alembic migration, configurable
-> PostgreSQL wiring, durable approval/tool-audit adapters, and automated tests.
-> The end-to-end model-powered workflow, web interface, benchmark results, and
-> deployment described below remain target-state features.
+> **Project status: Phase 3 - first complete deterministic workflow.** The
+> repository now drives the stale-DNS scenario from triage through bounded
+> investigation, evidence-backed diagnosis, an authenticated human approval
+> pause, exact remediation, fresh verification, and resolution. Model-powered
+> variants, the other four workflows, web interface, benchmarks, and deployment
+> remain target-state features.
 
 ## Why this project exists
 
@@ -70,8 +70,9 @@ flowchart TD
     TG --> DB
 ```
 
-The API, database boundary, gateway, and simulator are implemented; workflow
-agents and the web client remain planned. See
+The API, database boundary, gateway, simulator, and first deterministic
+workflow are implemented; model-provider variants and the web client remain
+planned. See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
 
@@ -120,8 +121,11 @@ The current implementation includes:
 - state-revision invalidation for approvals after external simulator changes;
 - FastAPI health, ticket, asset, simulator-state, reset, and fault endpoints;
 - SQLAlchemy ticket/asset repositories and durable approval/tool-audit stores;
-- six-table Alembic schema for PostgreSQL with a SQLite test equivalent; and
-- API, database, unit, and gateway/simulator integration tests.
+- six-table Alembic schema for PostgreSQL with a SQLite test equivalent;
+- an explicit revisioned workflow state machine and durable snapshot history;
+- authenticated approval endpoints that derive identity and level server-side;
+- one complete stale-DNS workflow with bounded tools and fresh verification;
+- API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
 
@@ -186,6 +190,7 @@ The initial version will not:
 - [Deterministic simulator](docs/SIMULATOR.md)
 - [Tool reference](docs/TOOL_REFERENCE.md)
 - [Database schema](docs/DATABASE.md)
+- [Workflow and roles](docs/WORKFLOW.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)

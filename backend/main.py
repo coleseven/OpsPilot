@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -11,6 +11,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from backend.api import InMemoryTicketRepository, TicketRepository, api_router, health_router
+from backend.api.approval_router import approval_router
+from backend.api.approval_schemas import ApproverIdentity
 from backend.config import Settings
 from backend.database import (
     DuplicateTicketError,
@@ -18,6 +20,7 @@ from backend.database import (
     create_engine_and_session_factory,
 )
 from backend.models.domain import Ticket
+from backend.tools import ApprovalGate
 from simulator import Simulator
 
 
@@ -98,6 +101,9 @@ def create_app(
     settings: Settings | None = None,
     simulator: Simulator | None = None,
     ticket_repo: TicketRepository | None = None,
+    approval_gate: ApprovalGate | None = None,
+    approver_tokens: Mapping[str, ApproverIdentity | tuple[str, object] | Mapping[str, object]]
+    | None = None,
 ) -> FastAPI:
     """Factory function creating a configured FastAPI application.
 
@@ -134,6 +140,26 @@ def create_app(
     app.state.simulator = resolved_simulator
     app.state.ticket_repo = resolved_repo
     app.state.database_engine = database_engine
+    app.state.approval_gate = approval_gate
+    app.state.approval_session_factory = (
+        session_factory if database_engine is not None and approval_gate is None else None
+    )
+    if database_engine is None and approval_gate is None:
+        app.state.approval_gate = ApprovalGate()
+    resolved_approver_tokens = dict(approver_tokens or {})
+    if (
+        approver_tokens is None
+        and resolved_settings.approver_token is not None
+        and resolved_settings.approver_actor_id is not None
+        and resolved_settings.approver_level is not None
+    ):
+        resolved_approver_tokens[resolved_settings.approver_token.get_secret_value()] = (
+            ApproverIdentity(
+                actor_id=resolved_settings.approver_actor_id,
+                approval_level=resolved_settings.approver_level,
+            )
+        )
+    app.state.approver_tokens = resolved_approver_tokens
 
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
@@ -141,5 +167,6 @@ def create_app(
 
     app.include_router(health_router)
     app.include_router(api_router)
+    app.include_router(approval_router)
 
     return app

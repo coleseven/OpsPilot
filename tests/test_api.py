@@ -1,46 +1,19 @@
 """Comprehensive API tests for OpsPilot FastAPI endpoints."""
 
-import asyncio
-from typing import Any
+from uuid import UUID, uuid4
 
-import httpx
 import pytest
-from fastapi import FastAPI
 from pydantic import ValidationError
 
+from backend.api.approval_schemas import ApproverIdentity
 from backend.config import Settings
 from backend.database import DuplicateTicketError
 from backend.main import create_app
 from backend.models.domain import Ticket
-from backend.models.enums import IncidentCategory, Severity
+from backend.models.enums import ApprovalLevel, ApprovalStatus, IncidentCategory, Severity
+from backend.tools import ApprovalGate, build_default_registry
 from simulator import FAULT_SCENARIOS, Simulator
-
-
-class ApiClient:
-    """Small synchronous facade over HTTPX's ASGI transport for unit tests."""
-
-    def __init__(self, app: FastAPI) -> None:
-        self._app = app
-
-    def get(self, url: str) -> httpx.Response:
-        return asyncio.run(self._request("GET", url))
-
-    def post(
-        self,
-        url: str,
-        *,
-        json: Any = None,
-        headers: dict[str, str] | None = None,
-    ) -> httpx.Response:
-        return asyncio.run(self._request("POST", url, json=json, headers=headers))
-
-    async def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
-        transport = httpx.ASGITransport(app=self._app)
-        async with httpx.AsyncClient(
-            transport=transport,
-            base_url="http://testserver",
-        ) as client:
-            return await client.request(method, url, **kwargs)
+from tests.api_client import ApiClient
 
 
 class ConflictingTicketRepository:
@@ -49,7 +22,8 @@ class ConflictingTicketRepository:
     def create(self, ticket: Ticket) -> Ticket:
         raise DuplicateTicketError(f"duplicate: {ticket.id}")
 
-    def get(self, ticket_id: Any) -> Ticket | None:
+    def get(self, ticket_id: UUID) -> Ticket | None:
+        del ticket_id
         return None
 
     def list_all(self) -> list[Ticket]:
@@ -172,6 +146,41 @@ def test_ticket_conflict_has_stable_public_error() -> None:
     }
 
 
+def test_application_factory_integrates_authenticated_approval_router() -> None:
+    gate = ApprovalGate()
+    spec = build_default_registry().get("restart_service")
+    approval = gate.request(
+        ticket_id=uuid4(),
+        spec=spec,
+        payload=spec.input_model.model_validate(
+            {"asset_id": uuid4(), "service_name": "mssqlserver"}
+        ),
+        state_revision=1,
+        requested_by="remediator-agent",
+        reason="Evidence supports restarting the stopped service",
+    )
+    app = create_app(
+        approval_gate=gate,
+        approver_tokens={
+            "operator-token-1234": ApproverIdentity(
+                actor_id="operator@example.test",
+                approval_level=ApprovalLevel.OPERATOR,
+            )
+        },
+    )
+    client = ApiClient(app)
+
+    response = client.post(
+        f"/api/approvals/{approval.id}/approve",
+        headers={"Authorization": "Bearer operator-token-1234"},
+        json={},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == ApprovalStatus.APPROVED
+    assert response.json()["approved_by"] == "operator@example.test"
+
+
 def test_disabled_simulator_controls() -> None:
     # Default settings disable simulator controls
     settings = Settings(admin_token=None, enable_simulator_controls=False)
@@ -287,6 +296,9 @@ def test_openapi_paths_and_schemas() -> None:
         "/api/simulator/faults/{scenario}",
         "/api/simulator/assets",
         "/api/simulator/state",
+        "/api/approvals/{approval_id}",
+        "/api/approvals/{approval_id}/approve",
+        "/api/approvals/{approval_id}/reject",
     ]
     for path in expected_paths:
         assert path in paths, f"Missing path {path} in OpenAPI schema"
@@ -306,6 +318,9 @@ def test_settings_only_use_prefixed_environment_variables(
     monkeypatch.delenv("OPSPILOT_ADMIN_TOKEN", raising=False)
     monkeypatch.delenv("OPSPILOT_ENABLE_SIMULATOR_CONTROLS", raising=False)
     monkeypatch.delenv("OPSPILOT_DATABASE_URL", raising=False)
+    monkeypatch.delenv("OPSPILOT_APPROVER_TOKEN", raising=False)
+    monkeypatch.delenv("OPSPILOT_APPROVER_ACTOR_ID", raising=False)
+    monkeypatch.delenv("OPSPILOT_APPROVER_LEVEL", raising=False)
 
     settings = Settings.from_env()
 
@@ -325,3 +340,22 @@ def test_settings_reject_invalid_boolean_environment_value(
 def test_settings_reject_weak_admin_token() -> None:
     with pytest.raises(ValidationError):
         Settings(admin_token="too-short", enable_simulator_controls=True)
+
+
+def test_approver_environment_configuration_is_all_or_nothing_and_redacted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPSPILOT_APPROVER_TOKEN", "trusted-reviewer-token")
+    monkeypatch.setenv("OPSPILOT_APPROVER_ACTOR_ID", "admin@example.test")
+    monkeypatch.setenv("OPSPILOT_APPROVER_LEVEL", "admin")
+
+    settings = Settings.from_env()
+    app = create_app(settings=settings)
+
+    assert "trusted-reviewer-token" not in repr(settings)
+    identity = app.state.approver_tokens["trusted-reviewer-token"]
+    assert identity.actor_id == "admin@example.test"
+    assert identity.approval_level is ApprovalLevel.ADMIN
+
+    with pytest.raises(ValidationError, match="configured together"):
+        Settings(approver_token="trusted-reviewer-token")

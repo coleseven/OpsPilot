@@ -55,6 +55,7 @@ from .tool_contracts import (
     UpdateDnsRecordRequest,
     UpdateDnsRecordResult,
 )
+from .workflow import EvidenceRecord, InvestigationResult, TriageResult, WorkflowRunLimits
 
 __all__ = [
     "AgentRole",
@@ -75,6 +76,7 @@ __all__ = [
     "DeleteTempFilesRequest",
     "DeleteTempFilesResult",
     "Diagnosis",
+    "EvidenceRecord",
     "GetAssetRequest",
     "GetAssetResult",
     "GetRecentEventsRequest",
@@ -82,6 +84,7 @@ __all__ = [
     "GetTicketRequest",
     "GetTicketResult",
     "IncidentCategory",
+    "InvestigationResult",
     "JsonObject",
     "JsonScalar",
     "JsonValue",
@@ -106,7 +109,9 @@ __all__ = [
     "ToolCallOutcome",
     "ToolCallRecord",
     "ToolError",
+    "TriageResult",
     "UpdateDnsRecordRequest",
     "UpdateDnsRecordResult",
     "VerificationResult",
+    "WorkflowRunLimits",
 ]

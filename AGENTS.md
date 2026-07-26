@@ -53,7 +53,8 @@ Report failures honestly and include the exact command used.
 
 ## Current phase
 
-Phase 0 foundation, Phase 1 deterministic simulator/tool gateway, and Phase 2
-backend API/persistence are implemented. Model-powered workflow agents,
-retrieval, frontend, evaluation, and deployment remain future phase work unless
+Phase 0 foundation, Phase 1 deterministic simulator/tool gateway, Phase 2
+backend API/persistence, and the Phase 3 deterministic stale-DNS workflow are
+implemented. Additional fault workflows, model-provider implementations,
+retrieval, frontend, evaluation, and deployment remain future work unless
 explicitly assigned.

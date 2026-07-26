@@ -27,6 +27,16 @@ The `SQLAlchemyToolCallAuditSink` implements the gateway audit contract
 directly, so tool-policy failures are stored with their structured outcome and
 error fields.
 
+Workflow history begins with revision `0` and advances by exactly one.
+`SQLAlchemyWorkflowStateRepository` rejects gaps, duplicates, regressions, and
+unknown states, and converts accepted state-machine transition events directly
+to immutable snapshots. `(ticket_id, revision)` remains unique.
+
+`SQLAlchemyApprovalStore` is used with a request-scoped session. Approval state
+transitions select the record for update where the database supports row locks,
+then flush the decision in the same transaction. This avoids sharing a
+non-thread-safe SQLAlchemy session across API requests.
+
 ## Transactions
 
 `session_scope()` commits the complete unit of work or rolls it back when any
