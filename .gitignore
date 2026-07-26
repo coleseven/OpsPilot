@@ -16,9 +16,12 @@ venv/
 
 dist/
 build/
+!frontend/build/
+!frontend/build/sites-vite-plugin.ts
 *.egg-info/
 
 node_modules/
+.pnpm-store/
 frontend/.next/
 frontend/dist/
 
@@ -30,4 +33,3 @@ Thumbs.db
 
 simulator/.state/
 evaluation-results/
-

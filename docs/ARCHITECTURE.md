@@ -7,8 +7,9 @@ Phases 1 through 4 provide the deterministic simulator, typed contracts,
 gateway, role and approval policy, FastAPI boundary, SQLAlchemy persistence,
 Alembic migration, durable audit adapters, explicit state machine, first
 complete stale-DNS workflow, and deterministic citation-backed runbook
-retrieval. Model-provider workflow variants, frontend, evaluation harness, and
-deployment remain target-state components.
+retrieval. Phase 5 adds a browser operations console and a bounded workflow API
+surface. Model-provider workflow variants, evaluation harness, and production
+hardening remain target-state components.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -51,10 +52,16 @@ production infrastructure in its initial scope.
 
 ### Web interface
 
-The planned React/TypeScript interface presents tickets, evidence, tool calls,
-diagnosis, remediation proposals, approval controls, verification results,
-simulator state, and evaluation results. It is a client of the API and does not
-own authorization or workflow rules.
+The implemented React/TypeScript console presents the active incident,
+evidence and citations, approval boundary, simulator state and controls, audit
+sequence, and evaluation plan across five responsive routes. It uses a typed
+relative API client and visibly falls back to deterministic read-only fixtures
+when the Python API is unavailable.
+
+Credentials are entered deliberately, remain only in component memory, and are
+cleared after each request. The browser never owns authorization: approval,
+role, payload, and simulator-revision checks remain server-side. Hosted fixture
+mode cannot simulate mutations.
 
 ### FastAPI application
 

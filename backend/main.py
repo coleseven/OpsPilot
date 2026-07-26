@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, status
@@ -13,6 +14,7 @@ from fastapi.responses import JSONResponse
 from backend.api import InMemoryTicketRepository, TicketRepository, api_router, health_router
 from backend.api.approval_router import approval_router
 from backend.api.approval_schemas import ApproverIdentity
+from backend.api.workflow_router import InMemoryWorkflowAudit, workflow_router
 from backend.config import Settings
 from backend.database import (
     DuplicateTicketError,
@@ -20,7 +22,8 @@ from backend.database import (
     create_engine_and_session_factory,
 )
 from backend.models.domain import Ticket
-from backend.tools import ApprovalGate
+from backend.tools import ApprovalGate, InMemoryAuditSink, ToolGateway
+from backend.workflow import StaleDnsWorkflow
 from simulator import Simulator
 
 
@@ -140,12 +143,31 @@ def create_app(
     app.state.simulator = resolved_simulator
     app.state.ticket_repo = resolved_repo
     app.state.database_engine = database_engine
-    app.state.approval_gate = approval_gate
+    resolved_approval_gate = approval_gate
+    if database_engine is None and resolved_approval_gate is None:
+        resolved_approval_gate = ApprovalGate()
+    app.state.approval_gate = resolved_approval_gate
     app.state.approval_session_factory = (
-        session_factory if database_engine is not None and approval_gate is None else None
+        session_factory if database_engine is not None and resolved_approval_gate is None else None
     )
-    if database_engine is None and approval_gate is None:
-        app.state.approval_gate = ApprovalGate()
+    app.state.stale_dns_workflow = None
+    app.state.workflow_audit = None
+    app.state.workflow_tool_audit = None
+    if resolved_approval_gate is not None:
+        workflow_audit = InMemoryWorkflowAudit()
+        tool_audit = InMemoryAuditSink()
+        gateway = ToolGateway(
+            resolved_simulator,
+            approvals=resolved_approval_gate,
+            audit_sink=tool_audit,
+        )
+        app.state.stale_dns_workflow = StaleDnsWorkflow(
+            gateway,
+            clock=lambda: datetime.now(UTC),
+            transition_observer=workflow_audit.append,
+        )
+        app.state.workflow_audit = workflow_audit
+        app.state.workflow_tool_audit = tool_audit
     resolved_approver_tokens = dict(approver_tokens or {})
     if (
         approver_tokens is None
@@ -168,5 +190,6 @@ def create_app(
     app.include_router(health_router)
     app.include_router(api_router)
     app.include_router(approval_router)
+    app.include_router(workflow_router)
 
     return app

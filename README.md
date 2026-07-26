@@ -5,12 +5,12 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 4 - deterministic retrieval grounding.** The
-> repository now adds a strict local runbook corpus and citation-backed lexical
-> retrieval to the complete stale-DNS workflow. Retrieved prose remains
-> explicitly untrusted evidence. Model-powered variants, the other four
-> workflows, web interface, benchmarks, and deployment remain target-state
-> features.
+> **Project status: Phase 5 - browser operations console.** The repository now
+> includes a responsive dashboard, incident evidence and approval view,
+> simulator controls, audit trail, and honest evaluation placeholder. A safe
+> workflow API connects the console to the deterministic stale-DNS path.
+> Model-powered variants, the other four workflows, measured benchmarks, and
+> production hardening remain target-state features.
 
 ## Why this project exists
 
@@ -70,9 +70,9 @@ flowchart TD
     TG --> DB
 ```
 
-The API, database boundary, gateway, simulator, and first deterministic
-workflow are implemented; model-provider variants and the web client remain
-planned. See
+The API, database boundary, gateway, simulator, first deterministic workflow,
+and browser console are implemented; model-provider variants remain planned.
+See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
 
@@ -97,7 +97,7 @@ The implementation is expected to preserve these invariants:
 - Python 3.12+, FastAPI, Pydantic, SQLAlchemy, Alembic
 - PostgreSQL for durable application and audit data
 - An explicit Python state machine for inspectable workflow transitions
-- React and TypeScript for the eventual web interface
+- React, TypeScript, vinext, and Cloudflare-compatible output for the web interface
 - Pytest and HTTPX for automated testing
 - Docker, Docker Compose, and GitHub Actions for later deployment work
 - A model-provider interface so model choices can change without rewriting the
@@ -128,6 +128,8 @@ The current implementation includes:
 - seven original troubleshooting and safety runbooks with strict metadata;
 - deterministic local ranking with stable citations and SHA-256 provenance;
 - explicit untrusted-content markers across retrieval and tool boundaries;
+- a responsive five-route browser console with fixture and live-API modes;
+- safe prepare/get/complete/audit workflow endpoints for the browser;
 - API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
@@ -143,7 +145,9 @@ python -m uvicorn backend.main:create_app --factory
 The API uses deterministic in-memory storage when `OPSPILOT_DATABASE_URL` is
 unset. With a database URL configured, ticket operations use transaction-scoped
 SQLAlchemy sessions; run `alembic upgrade head` before starting the service.
-There is not yet a browser application.
+The frontend lives in `frontend/`. It renders deterministic fixture evidence
+when the API is unavailable and enables mutations only when connected to the
+live API with deliberately entered credentials.
 
 ## Example target scenario
 
@@ -195,6 +199,7 @@ The initial version will not:
 - [Database schema](docs/DATABASE.md)
 - [Workflow and roles](docs/WORKFLOW.md)
 - [Runbook retrieval](docs/RETRIEVAL.md)
+- [Frontend console](docs/FRONTEND.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)

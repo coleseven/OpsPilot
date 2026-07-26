@@ -56,6 +56,7 @@ Report failures honestly and include the exact command used.
 Phase 0 foundation, Phase 1 deterministic simulator/tool gateway, Phase 2
 backend API/persistence, and the Phase 3 deterministic stale-DNS workflow are
 implemented. Phase 4 deterministic, citation-backed runbook retrieval is also
-implemented. Additional fault workflows, model-provider implementations,
-frontend, evaluation, and deployment remain future work unless explicitly
+implemented. Phase 5 provides the browser operations console and safe workflow
+API surface. Additional fault workflows, model-provider implementations,
+evaluation, and production hardening remain future work unless explicitly
 assigned.

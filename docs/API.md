@@ -1,6 +1,6 @@
 # API
 
-Run the Phase 2 service with:
+Run the service with:
 
 ```powershell
 python -m uvicorn backend.main:create_app --factory
@@ -25,6 +25,10 @@ served at `/api/openapi.json`.
 | `GET` | `/api/approvals/{approval_id}` | Retrieve an approval as an authenticated reviewer |
 | `POST` | `/api/approvals/{approval_id}/approve` | Approve using server-derived identity and level |
 | `POST` | `/api/approvals/{approval_id}/reject` | Reject using server-derived identity |
+| `POST` | `/api/workflows/stale-dns/{ticket_id}/prepare` | Run bounded read-only investigation and pause |
+| `GET` | `/api/workflows/stale-dns/{ticket_id}` | Read the current workflow view |
+| `POST` | `/api/workflows/stale-dns/{ticket_id}/complete` | Complete only after exact approval |
+| `GET` | `/api/workflows/stale-dns/{ticket_id}/audit` | Read evidence, transitions, and tool calls |
 
 The two state-changing simulator controls are test-environment controls, not
 remediation endpoints. They are disabled unless both
@@ -45,6 +49,12 @@ For a single local reviewer, configure all three values together:
 `OPSPILOT_APPROVER_LEVEL` (`operator` or `admin`). Partial configuration fails
 startup validation. The token is stored as a redacted secret in application
 settings and must contain at least 16 characters.
+
+Workflow command bodies must be exactly `{}`. Callers cannot provide an
+approval ID, tool name, or remediation payload through these endpoints. The
+in-memory demo shares one exact `ApprovalGate` between workflow execution and
+the authenticated approval routes. Database mode without an explicitly shared
+durable gate returns `503` rather than silently weakening approval durability.
 
 ## Storage
 

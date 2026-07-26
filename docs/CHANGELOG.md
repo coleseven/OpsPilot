@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 — 2026-07-26
+
+- Added a responsive browser operations console with dashboard, incident,
+  simulator, audit, and evaluation routes.
+- Added live-API and clearly labeled deterministic fixture modes; fixture mode
+  never simulates state changes.
+- Added credential-gated approval, rejection, fault injection, and reset
+  controls without browser persistence of credentials.
+- Added strict stale-DNS prepare/get/complete/audit API endpoints and shared the
+  exact in-memory approval authority with the workflow gateway.
+- Made database-backed workflow execution fail closed when no safely shared
+  durable approval authority is available.
+- Added production render tests and backend workflow API integration tests.
+- Reached 139 passing Python tests with 89.63% branch-aware coverage, plus
+  three passing frontend rendered-HTML tests.
+
 ## 0.4.0 — 2026-07-26
 
 - Added seven original runbooks covering all five v1 fault families plus

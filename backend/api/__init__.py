@@ -10,16 +10,32 @@ from backend.api.schemas import (
     SimulatorStateResponse,
     TicketCreate,
 )
+from backend.api.workflow_router import (
+    InMemoryWorkflowAudit,
+    workflow_router,
+)
+from backend.api.workflow_schemas import (
+    WorkflowAuditResponse,
+    WorkflowCommandRequest,
+    WorkflowRunResponse,
+    WorkflowTransitionResponse,
+)
 
 __all__ = [
     "ErrorDetail",
     "ErrorResponse",
     "FaultResponse",
     "InMemoryTicketRepository",
+    "InMemoryWorkflowAudit",
     "ResetResponse",
     "SimulatorStateResponse",
     "TicketCreate",
     "TicketRepository",
+    "WorkflowAuditResponse",
+    "WorkflowCommandRequest",
+    "WorkflowRunResponse",
+    "WorkflowTransitionResponse",
     "api_router",
     "health_router",
+    "workflow_router",
 ]

@@ -16,7 +16,7 @@ class Settings(ContractModel):
     """Runtime settings for the OpsPilot application."""
 
     app_name: str = "OpsPilot API"
-    version: str = "0.4.0"
+    version: str = "0.5.0"
     database_url: str | None = Field(default=None, min_length=1)
     admin_token: str | None = Field(default=None, min_length=16)
     enable_simulator_controls: bool = Field(default=False)
