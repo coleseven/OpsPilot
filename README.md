@@ -5,11 +5,11 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 1 - deterministic core complete.** The repository now
-> contains the typed domain/tool contracts, deterministic seven-asset
-> simulator, five injectable fault scenarios, role allowlists, exact-action
-> human approval, audit records, and automated tests. The end-to-end agent
-> workflow, API, database persistence, web interface, benchmark results, and
+> **Project status: Phase 2 - backend API and persistence foundation complete.**
+> The repository contains the deterministic core plus a FastAPI service,
+> SQLAlchemy repositories, an initial Alembic migration, configurable
+> PostgreSQL wiring, durable approval/tool-audit adapters, and automated tests.
+> The end-to-end model-powered workflow, web interface, benchmark results, and
 > deployment described below remain target-state features.
 
 ## Why this project exists
@@ -49,7 +49,7 @@ Ticket
   -> Incident report and audit trail
 ```
 
-## Planned architecture
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -70,7 +70,8 @@ flowchart TD
     TG --> DB
 ```
 
-The diagram shows the intended full system. See
+The API, database boundary, gateway, and simulator are implemented; workflow
+agents and the web client remain planned. See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
 
@@ -101,8 +102,8 @@ The implementation is expected to preserve these invariants:
 - A model-provider interface so model choices can change without rewriting the
   workflow
 
-These are architecture decisions, not evidence that each component is already
-implemented.
+Implemented components and remaining target-state components are called out
+explicitly in the architecture documentation.
 
 ## Implemented foundation
 
@@ -115,8 +116,12 @@ The current implementation includes:
 - reset-isolated injection and repair for all five planned fault scenarios;
 - fourteen typed diagnostic/remediation tool contracts;
 - role allowlists and single-use, payload-bound approval records;
-- auditing of successful, denied, invalid, and failed tool attempts; and
-- unit and gateway/simulator integration tests.
+- auditing of successful, denied, invalid, and failed tool attempts;
+- state-revision invalidation for approvals after external simulator changes;
+- FastAPI health, ticket, asset, simulator-state, reset, and fault endpoints;
+- SQLAlchemy ticket/asset repositories and durable approval/tool-audit stores;
+- six-table Alembic schema for PostgreSQL with a SQLite test equivalent; and
+- API, database, unit, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
 
@@ -125,10 +130,13 @@ python -m pip install -e ".[dev]"
 python -m simulator.reset
 python -m simulator.inject_fault stale_dns_record
 python -m pytest
+python -m uvicorn backend.main:create_app --factory
 ```
 
-These commands exercise the deterministic Phase 1 core. There is not yet a
-FastAPI service or browser application.
+The API uses deterministic in-memory storage when `OPSPILOT_DATABASE_URL` is
+unset. With a database URL configured, ticket operations use transaction-scoped
+SQLAlchemy sessions; run `alembic upgrade head` before starting the service.
+There is not yet a browser application.
 
 ## Example target scenario
 
@@ -173,9 +181,11 @@ The initial version will not:
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [API reference](docs/API.md)
 - [Full project plan](docs/PROJECT_PLAN.md)
 - [Deterministic simulator](docs/SIMULATOR.md)
 - [Tool reference](docs/TOOL_REFERENCE.md)
+- [Database schema](docs/DATABASE.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)

@@ -43,6 +43,20 @@ def test_phase_one_remediation_cannot_disable_approval() -> None:
             expected_result="SQL accepts connections",
             rollback_plan="stop the service and escalate",
             requires_approval=False,
+            evidence_ids=[uuid4()],
+        )
+
+
+def test_remediation_requires_diagnosis_evidence() -> None:
+    with pytest.raises(ValidationError):
+        RemediationPlan(
+            action="restart SQL",
+            target_asset_id=uuid4(),
+            tool_name="restart_service",
+            risk_level=RiskLevel.MEDIUM,
+            expected_result="SQL accepts connections",
+            rollback_plan="stop the service and escalate",
+            evidence_ids=[],
         )
 
 

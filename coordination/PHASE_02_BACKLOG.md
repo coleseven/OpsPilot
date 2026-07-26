@@ -6,6 +6,15 @@ Expose the deterministic core through a documented FastAPI service and persist
 ticket, workflow, approval, tool-call, and audit state in PostgreSQL without
 weakening the Phase 1 safety invariants.
 
+## Status — completed 2026-07-26
+
+The API, configurable ticket persistence, six-table schema, initial migration,
+durable approval/tool-audit adapters, and state-revision invalidation are
+implemented. The migration was exercised against the documented SQLite
+equivalent; a live PostgreSQL service was not launched locally. Human approval
+API and workflow transition services remain Phase 3 because they require the
+authenticated workflow boundary rather than a standalone CRUD endpoint.
+
 ## Ready
 
 ### API foundation
@@ -60,4 +69,3 @@ weakening the Phase 1 safety invariants.
 - Retrieval
 - Frontend
 - Public deployment
-

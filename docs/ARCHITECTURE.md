@@ -2,12 +2,12 @@
 
 ## Status and intent
 
-This document defines the target architecture for OpsPilot. Phase 1 has
-implemented the deterministic simulator, typed domain/tool contracts, gateway,
-role policy, approval gate, audit records, and tests. The API, persistence,
-workflow agents, retrieval, frontend, evaluation harness, and deployment shown
-below remain target-state components. Detailed status belongs in the README and
-dated development log.
+This document defines the implemented and target architecture for OpsPilot.
+Phases 1 and 2 provide the deterministic simulator, typed contracts, gateway,
+role and approval policy, FastAPI boundary, SQLAlchemy persistence, Alembic
+migration, durable audit adapters, and tests. Workflow agents, retrieval,
+frontend, evaluation harness, and deployment remain target-state components.
+Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
 
@@ -56,10 +56,11 @@ own authorization or workflow rules.
 
 ### FastAPI application
 
-The API is the external application boundary. It will validate requests,
-coordinate application services, expose ticket and approval operations, and
-return stable error responses. It must not let a client skip workflow
-preconditions by calling a lower-level operation directly.
+The implemented API validates ticket requests, exposes health and simulator
+inspection endpoints, gates disabled-by-default simulator controls with a
+server-side admin token, and returns stable error responses. Configured database
+URLs select transaction-scoped SQLAlchemy ticket storage; otherwise local demos
+use deterministic memory storage.
 
 Planned endpoint groups include tickets, approvals, evidence, tool calls, audit
 logs, simulator controls, and evaluations.
@@ -153,12 +154,13 @@ record the provider, model, and prompt version used.
 
 ### PostgreSQL
 
-PostgreSQL is the planned durable store for tickets, assets, simulator and
-agent events, tool calls, diagnoses, remediation proposals, approvals,
-verification, audit events, evaluation results, and prompt versions.
-
-Schema design and migrations arrive with Phase 2. No durable tables exist yet.
-See [ADR 005](adr/005-use-postgresql.md).
+Phase 2 adds SQLAlchemy models and an initial Alembic migration for tickets,
+assets, approvals, tool calls, workflow snapshots, and audit events. JSON uses
+JSONB on PostgreSQL and portable JSON in SQLite tests. Ticket operations,
+approval records, and gateway tool-call outcomes have durable adapters. Later
+phases add diagnosis, remediation, verification, evaluation, and prompt-version
+records. See [ADR 005](adr/005-use-postgresql.md) and
+[Database](DATABASE.md).
 
 ### Evaluation harness
 

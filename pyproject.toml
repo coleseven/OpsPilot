@@ -4,14 +4,16 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opspilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "A controlled, auditable AI copilot for simulated IT operations incidents."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "OpsPilot Contributors" }]
 dependencies = [
+  "alembic>=1.14,<2",
   "fastapi>=0.115,<1",
+  "psycopg[binary]>=3.2,<4",
   "pydantic>=2.10,<3",
   "sqlalchemy>=2.0,<3",
   "uvicorn[standard]>=0.34,<1",
@@ -46,6 +48,9 @@ fail_under = 80
 target-version = "py312"
 line-length = 100
 
+[tool.ruff.format]
+exclude = ["docs/PROJECT_PLAN.md"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
@@ -53,4 +58,3 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-

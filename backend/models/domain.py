@@ -67,7 +67,7 @@ class RemediationPlan(ContractModel):
     expected_result: NonEmptyString
     rollback_plan: NonEmptyString
     requires_approval: bool = True
-    evidence_ids: list[UUID] = Field(default_factory=list)
+    evidence_ids: list[UUID] = Field(min_length=1)
 
     @model_validator(mode="after")
     def state_change_requires_approval(self) -> RemediationPlan:
@@ -97,6 +97,7 @@ class ApprovalRecord(ContractModel):
     payload_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     risk_level: RiskLevel
     required_level: ApprovalLevel
+    state_revision: int | None = Field(default=None, ge=0)
     requested_by: NonEmptyString
     reason: NonEmptyString
     status: ApprovalStatus = ApprovalStatus.PENDING

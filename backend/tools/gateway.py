@@ -41,6 +41,10 @@ class ToolBackend(Protocol):
     Methods are looked up from each ToolSpec's ``simulator_method`` and receive
     validated request fields as keyword arguments. Implementations may be sync
     or async and may return the registered output model or a compatible mapping.
+
+    Production backends should expose a non-negative integer ``state_revision``.
+    Backends without one use explicit revisionless compatibility mode: approvals
+    remain valid only while the backend continues to report no revision.
     """
 
 
@@ -80,6 +84,7 @@ class ToolGateway:
             ticket_id=ticket_id,
             spec=spec,
             payload=request,
+            state_revision=self._backend_state_revision(),
             requested_by=requested_by,
             reason=reason,
         )
@@ -201,7 +206,21 @@ class ToolGateway:
             ticket_id=context.ticket_id,
             spec=spec,
             payload=request,
+            current_state_revision=self._backend_state_revision(),
         )
+
+    def _backend_state_revision(self) -> int | None:
+        """Return the approval-binding revision or explicit compatibility sentinel."""
+
+        revision = getattr(self.backend, "state_revision", None)
+        if revision is None:
+            return None
+        if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+            raise ToolExecutionError(
+                "backend state_revision must be a non-negative integer",
+                details={"state_revision": repr(revision)},
+            )
+        return revision
 
     async def _invoke(self, spec: ToolSpec, request: BaseModel) -> Any:
         try:

@@ -114,6 +114,7 @@ class Simulator:
 
     def __init__(self) -> None:
         self._event_sequence = 0
+        self.state_revision = 0
         self.active_fault: str | None = None
         self.assets: dict[UUID, _AssetState] = {}
         self.dns_records: dict[str, str] = {}
@@ -123,6 +124,11 @@ class Simulator:
 
     def reset(self) -> None:
         """Restore the healthy baseline."""
+        self._restore_baseline()
+        self.state_revision += 1
+
+    def _restore_baseline(self) -> None:
+        """Restore baseline data without independently advancing the revision."""
         self._event_sequence = 0
         self.active_fault = None
         self.assets = _baseline_assets()
@@ -143,9 +149,10 @@ class Simulator:
             choices = ", ".join(FAULT_SCENARIOS)
             raise ValueError(f"unknown fault scenario {scenario!r}; choose one of: {choices}")
 
-        self.reset()
+        self._restore_baseline()
         self.active_fault = normalized
         getattr(self, f"_inject_{normalized}")()
+        self.state_revision += 1
 
     def inject_stale_dns_record(self) -> None:
         self.inject_fault("stale_dns_record")
@@ -378,6 +385,7 @@ class Simulator:
             f"Service {normalized} restarted from {previous}.",
             {"service_name": normalized, "previous_state": previous},
         )
+        self.state_revision += 1
         return {
             "success": True,
             "previous_state": previous,
@@ -408,6 +416,7 @@ class Simulator:
             f"DNS record {normalized} changed from {previous} to {new_ip_text}.",
             {"hostname": normalized, "previous_ip": previous, "new_ip": new_ip_text},
         )
+        self.state_revision += 1
         return {
             "success": True,
             "hostname": hostname,
@@ -443,6 +452,7 @@ class Simulator:
             f"Deleted {deleted_files} approved temporary files.",
             {"deleted_files": deleted_files, "reclaimed_bytes": reclaimed},
         )
+        self.state_revision += 1
         return {
             "success": True,
             "deleted_files": deleted_files,
@@ -485,6 +495,7 @@ class Simulator:
                 "new_pid": new_pid,
             },
         )
+        self.state_revision += 1
         return {
             "success": True,
             "process_name": process_name,
@@ -512,6 +523,7 @@ class Simulator:
             f"Cleared {entries} simulated cache entries.",
             {"cleared_entries": entries, "reclaimed_bytes": reclaimed},
         )
+        self.state_revision += 1
         return {
             "success": True,
             "cleared_entries": entries,

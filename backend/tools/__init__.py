@@ -1,6 +1,6 @@
 """Permissioned tool gateway public API."""
 
-from .approval import ApprovalGate, payload_digest
+from .approval import ApprovalGate, ApprovalStore, InMemoryApprovalStore, payload_digest
 from .audit import AuditSink, InMemoryAuditSink
 from .catalog import build_default_registry
 from .exceptions import (
@@ -21,7 +21,9 @@ __all__ = [
     "ApprovalGate",
     "ApprovalNotFoundError",
     "ApprovalRequiredError",
+    "ApprovalStore",
     "AuditSink",
+    "InMemoryApprovalStore",
     "InMemoryAuditSink",
     "InvalidApprovalError",
     "ToolAuthorizationError",
