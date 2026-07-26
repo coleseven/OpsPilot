@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field, IPvAnyAddress, model_validator
@@ -138,6 +138,9 @@ class RunbookMatch(ContractModel):
     title: NonEmptyString
     excerpt: NonEmptyString
     score: float = Field(ge=0.0, le=1.0)
+    citation: NonEmptyString
+    content_digest: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    untrusted_content: Literal[True] = True
 
 
 class SearchRunbooksResult(ContractModel):

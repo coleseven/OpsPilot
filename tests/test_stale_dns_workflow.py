@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from backend.models import (
     TicketStatus,
     WorkflowRunLimits,
 )
+from backend.retrieval import LocalRunbookIndex, LocalRunbookToolSearch
 from backend.tools import ToolGateway
 from backend.workflow import StaleDnsWorkflow, WorkflowNotReadyError
 from simulator import Simulator
@@ -41,7 +43,10 @@ def fixed_clock() -> datetime:
 
 
 def test_complete_stale_dns_workflow_pauses_for_human_and_verifies() -> None:
-    simulator = Simulator()
+    runbook_root = Path(__file__).parents[1] / "knowledge" / "runbooks"
+    simulator = Simulator(
+        runbook_search=LocalRunbookToolSearch(LocalRunbookIndex.from_directory(runbook_root))
+    )
     simulator.inject_fault("stale_dns_record")
     gateway = ToolGateway(simulator)
     workflow = StaleDnsWorkflow(gateway, clock=fixed_clock)
@@ -53,7 +58,11 @@ def test_complete_stale_dns_workflow_pauses_for_human_and_verifies() -> None:
     assert prepared.approval_id is not None
     assert prepared.diagnosis is not None
     assert prepared.remediation_plan is not None
-    assert prepared.diagnostic_tool_calls_used == 2
+    assert prepared.diagnostic_tool_calls_used == 3
+    assert prepared.evidence[-1].source_tool == "search_runbooks"
+    assert prepared.evidence[-1].data["matches"][0]["runbook_id"] == "RB-DNS-001"
+    assert prepared.evidence[-1].data["matches"][0]["untrusted_content"] is True
+    assert str(prepared.evidence[-1].data["matches"][0]["citation"]).startswith("runbook://")
     assert simulator.dns_records["sql.internal"] == "10.20.0.110"
     with pytest.raises(WorkflowNotReadyError):
         run(workflow.complete(ticket.id))
@@ -71,7 +80,7 @@ def test_complete_stale_dns_workflow_pauses_for_human_and_verifies() -> None:
     assert completed.verification is not None
     assert completed.verification.success is True
     assert completed.remediation_tool_call_id is not None
-    assert completed.diagnostic_tool_calls_used == 3
+    assert completed.diagnostic_tool_calls_used == 4
     assert completed.evidence[-1].collected_by.value == "verifier"
     assert completed.evidence[-1].simulator_revision == simulator.state_revision
     assert simulator.dns_records["sql.internal"] == "10.20.0.10"
@@ -94,6 +103,38 @@ def test_tool_call_budget_escalates_before_approval_or_mutation() -> None:
     assert result.approval_id is None
     assert result.escalation_reason == "Diagnostic tool-call limit exhausted"
     assert result.diagnostic_tool_calls_used == 1
+    assert simulator.dns_records["sql.internal"] == "10.20.0.110"
+
+
+def test_irrelevant_retrieval_escalates_before_approval() -> None:
+    excerpt = "Investigate sustained CPU utilization."
+
+    def irrelevant_search(*, query: str, limit: int) -> dict[str, object]:
+        del query, limit
+        return {
+            "matches": [
+                {
+                    "runbook_id": "RB-CPU-001",
+                    "title": "Recover from high CPU",
+                    "excerpt": excerpt,
+                    "score": 0.9,
+                    "citation": "runbook://RB-CPU-001/test#L1-L1",
+                    "content_digest": hashlib.sha256(excerpt.encode()).hexdigest(),
+                    "untrusted_content": True,
+                }
+            ],
+            "error": None,
+        }
+
+    simulator = Simulator(runbook_search=irrelevant_search)
+    simulator.inject_fault("stale_dns_record")
+    workflow = StaleDnsWorkflow(ToolGateway(simulator), clock=fixed_clock)
+
+    result = run(workflow.prepare(stale_dns_ticket(simulator)))
+
+    assert result.status is TicketStatus.ESCALATED
+    assert result.escalation_reason == "Relevant stale-DNS runbook evidence is unavailable"
+    assert result.approval_id is None
     assert simulator.dns_records["sql.internal"] == "10.20.0.110"
 
 

@@ -5,12 +5,12 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 3 - first complete deterministic workflow.** The
-> repository now drives the stale-DNS scenario from triage through bounded
-> investigation, evidence-backed diagnosis, an authenticated human approval
-> pause, exact remediation, fresh verification, and resolution. Model-powered
-> variants, the other four workflows, web interface, benchmarks, and deployment
-> remain target-state features.
+> **Project status: Phase 4 - deterministic retrieval grounding.** The
+> repository now adds a strict local runbook corpus and citation-backed lexical
+> retrieval to the complete stale-DNS workflow. Retrieved prose remains
+> explicitly untrusted evidence. Model-powered variants, the other four
+> workflows, web interface, benchmarks, and deployment remain target-state
+> features.
 
 ## Why this project exists
 
@@ -125,6 +125,9 @@ The current implementation includes:
 - an explicit revisioned workflow state machine and durable snapshot history;
 - authenticated approval endpoints that derive identity and level server-side;
 - one complete stale-DNS workflow with bounded tools and fresh verification;
+- seven original troubleshooting and safety runbooks with strict metadata;
+- deterministic local ranking with stable citations and SHA-256 provenance;
+- explicit untrusted-content markers across retrieval and tool boundaries;
 - API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
@@ -156,9 +159,9 @@ For a stale DNS record:
 7. The simulator updates its state.
 8. The verifier repeats diagnostics and resolves or escalates the ticket.
 
-The simulator, DNS repair, approval gate, and gateway contracts for this
-scenario are implemented and tested. Automated diagnosis and the complete
-ticket workflow remain Phase 3 work.
+The simulator, retrieval grounding, deterministic diagnosis, approval gate,
+DNS repair, fresh verification, and complete ticket workflow for this scenario
+are implemented and tested.
 
 ## Planned evaluation
 
@@ -191,6 +194,7 @@ The initial version will not:
 - [Tool reference](docs/TOOL_REFERENCE.md)
 - [Database schema](docs/DATABASE.md)
 - [Workflow and roles](docs/WORKFLOW.md)
+- [Runbook retrieval](docs/RETRIEVAL.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)

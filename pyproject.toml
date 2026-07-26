@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "opspilot"
-version = "0.3.0"
+version = "0.4.0"
 description = "A controlled, auditable AI copilot for simulated IT operations incidents."
 readme = "README.md"
 requires-python = ">=3.12"

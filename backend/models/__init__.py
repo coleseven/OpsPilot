@@ -22,6 +22,13 @@ from .enums import (
     TicketStatus,
     ToolCallOutcome,
 )
+from .retrieval import (
+    RetrievalHit,
+    RetrievalResult,
+    RunbookChunk,
+    RunbookSearchRequest,
+    SourceDocumentMetadata,
+)
 from .tool_contracts import (
     CheckDiskUsageRequest,
     CheckDiskUsageResult,
@@ -97,12 +104,17 @@ __all__ = [
     "RestartProcessResult",
     "RestartServiceRequest",
     "RestartServiceResult",
+    "RetrievalHit",
+    "RetrievalResult",
     "RiskLevel",
+    "RunbookChunk",
     "RunbookMatch",
+    "RunbookSearchRequest",
     "SearchRunbooksRequest",
     "SearchRunbooksResult",
     "ServiceState",
     "Severity",
+    "SourceDocumentMetadata",
     "SystemEvent",
     "Ticket",
     "TicketStatus",

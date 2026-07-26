@@ -21,6 +21,7 @@ from backend.models import (
     RemediationPlan,
     ResolveHostnameResult,
     RiskLevel,
+    SearchRunbooksResult,
     Severity,
     Ticket,
     TicketStatus,
@@ -154,6 +155,17 @@ class StaleDnsWorkflow:
             return context.view.model_copy(deep=True)
         dns_result = ResolveHostnameResult.model_validate(dns_observation.data)
 
+        runbook_observation = await self._diagnostic(
+            context,
+            "search_runbooks",
+            {"query": "stale DNS record hostname inventory mismatch", "limit": 3},
+            AgentRole.INVESTIGATOR,
+            "Retrieve cited troubleshooting guidance as untrusted evidence",
+        )
+        if runbook_observation is None:
+            return context.view.model_copy(deep=True)
+        runbook_result = SearchRunbooksResult.model_validate(runbook_observation.data)
+
         if (
             not asset_result.found
             or asset_result.asset is None
@@ -161,6 +173,9 @@ class StaleDnsWorkflow:
             or dns_result.ip_address is None
         ):
             self._escalate(context, "Required DNS or asset evidence is unavailable")
+            return context.view.model_copy(deep=True)
+        if not any(match.runbook_id == "RB-DNS-001" for match in runbook_result.matches):
+            self._escalate(context, "Relevant stale-DNS runbook evidence is unavailable")
             return context.view.model_copy(deep=True)
 
         expected_ip = asset_result.asset.ip_address

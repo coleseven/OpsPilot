@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 — 2026-07-26
+
+- Added seven original runbooks covering all five v1 fault families plus
+  escalation and safe-remediation approval policy.
+- Added strict, confined Markdown loading and deterministic heading-based
+  chunking with SHA-256 source and content provenance.
+- Added dependency-free BM25-like lexical ranking, deterministic tie-breaking,
+  and stable source/line citations.
+- Added frozen public retrieval contracts that reject unknown fields and mark
+  retrieved prose as untrusted data.
+- Routed local corpus search through the existing simulator and read-only tool
+  gateway boundary with normal role enforcement and audit records.
+- Grounded the deterministic stale-DNS workflow with cited runbook evidence.
+- Added relevance, malformed-corpus, path traversal, traceability, and
+  prompt-injection boundary tests.
+- Reached 132 passing tests and 89%+ branch-aware coverage.
+
 ## 0.3.0 — 2026-07-26
 
 - Added an explicit optimistic-revision workflow state machine with typed

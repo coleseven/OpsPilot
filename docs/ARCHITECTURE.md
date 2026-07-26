@@ -3,11 +3,12 @@
 ## Status and intent
 
 This document defines the implemented and target architecture for OpsPilot.
-Phases 1 through 3 provide the deterministic simulator, typed contracts,
+Phases 1 through 4 provide the deterministic simulator, typed contracts,
 gateway, role and approval policy, FastAPI boundary, SQLAlchemy persistence,
-Alembic migration, durable audit adapters, explicit state machine, and first
-complete stale-DNS workflow. Model-provider workflow variants, retrieval,
-frontend, evaluation harness, and deployment remain target-state components.
+Alembic migration, durable audit adapters, explicit state machine, first
+complete stale-DNS workflow, and deterministic citation-backed runbook
+retrieval. Model-provider workflow variants, frontend, evaluation harness, and
+deployment remain target-state components.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -141,11 +142,19 @@ infrastructure credentials or operational risk. See
 
 ### Runbook retrieval
 
-A later phase will add original troubleshooting and policy runbooks for DNS,
-SQL connectivity, service recovery, disk cleanup, high CPU, escalation, and
-safe remediation. Retrieval results are evidence, not instructions with higher
-authority than system policy. Retrieved content must be traceable and its
-effect evaluated.
+Phase 4 adds seven original troubleshooting and policy runbooks covering the
+five supported fault families, escalation, and safe remediation approval. A
+strict loader confines Markdown sources to one configured root, validates exact
+front matter, creates deterministic heading-based chunks, and records SHA-256
+digests. A dependency-free BM25-like index returns stable source/line citations
+with deterministic tie-breaking.
+
+Retrieval results are explicitly marked untrusted at both chunk and tool
+boundaries. The simulator accepts a narrow injected search callable, preserving
+its independently testable default behavior while allowing the local corpus to
+flow through the normal role checks, output validation, evidence records, and
+tool-call audit. Retrieved prose is evidence, never authority to execute a
+state-changing action. See [Runbook retrieval](RETRIEVAL.md).
 
 ### Model-provider boundary
 

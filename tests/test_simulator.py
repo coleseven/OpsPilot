@@ -128,4 +128,7 @@ def test_runbook_search_and_events_are_deterministic() -> None:
     events = simulator.get_recent_events(asset_id=web_id, limit=1)["events"]
 
     assert matches[0]["runbook_id"] == "RB-CPU-001"
+    assert matches[0]["citation"].startswith("runbook://RB-CPU-001/")
+    assert len(matches[0]["content_digest"]) == 64
+    assert matches[0]["untrusted_content"] is True
     assert events[0]["event_type"] == "high_cpu"

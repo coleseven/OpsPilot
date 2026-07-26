@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import hashlib
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from ipaddress import IPv4Address, IPv6Address
-from typing import Any, Final
+from typing import Any, Final, Protocol
 from uuid import UUID
 
 IpAddress = str | IPv4Address | IPv6Address
 JsonMapping = dict[str, Any]
+
+
+class RunbookSearch(Protocol):
+    """Optional injected retrieval implementation for the read-only simulator tool."""
+
+    def __call__(self, *, query: str, limit: int) -> JsonMapping: ...
+
 
 FAULT_SCENARIOS: Final[tuple[str, ...]] = (
     "stale_dns_record",
@@ -112,7 +120,8 @@ class Simulator:
     the simulator to reproducible states, making separate tests independent.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, runbook_search: RunbookSearch | None = None) -> None:
+        self._runbook_search = runbook_search
         self._event_sequence = 0
         self.state_revision = 0
         self.active_fault: str | None = None
@@ -323,6 +332,8 @@ class Simulator:
         }
 
     def search_runbooks(self, *, query: str, limit: int = 5) -> JsonMapping:
+        if self._runbook_search is not None:
+            return deepcopy(self._runbook_search(query=query, limit=limit))
         terms = set(query.lower().replace("-", " ").split())
         ranked: list[tuple[float, _Runbook]] = []
         for runbook in RUNBOOKS:
@@ -338,6 +349,9 @@ class Simulator:
                     "title": runbook.title,
                     "excerpt": runbook.excerpt,
                     "score": score,
+                    "citation": (f"runbook://{runbook.runbook_id}/builtin-summary#L1-L1"),
+                    "content_digest": hashlib.sha256(runbook.excerpt.encode("utf-8")).hexdigest(),
+                    "untrusted_content": True,
                 }
                 for score, runbook in ranked[:limit]
             ],

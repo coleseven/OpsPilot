@@ -22,6 +22,11 @@ output, and records the attempt.
 Read-only calls reject a supplied approval ID so approval objects cannot be
 smuggled into unrelated operations.
 
+`search_runbooks` results include a stable `runbook://` source/line citation,
+the retrieved content's SHA-256 digest, and `untrusted_content: true`. These
+fields survive output validation, evidence recording, and tool-call auditing.
+Retrieved prose cannot authorize or directly dispatch a mutation.
+
 ## State-changing tools
 
 | Tool | Executing role | Risk | Approval |
@@ -45,10 +50,11 @@ valid approval.
 - Cannot be self-approved by its requester
 - Expires after a bounded TTL
 - Single use; replay is denied
+- Bound to the simulator state revision that produced the evidence
 - Defensive copies prevent mutation-based bypass
 
-Phase 2 must additionally bind approvals to a simulator state revision so a
-reset or unrelated mutation invalidates stale evidence.
+A reset, fault injection, or unrelated successful mutation invalidates an older
+approval before dispatch.
 
 ## Audit outcomes
 
@@ -61,4 +67,3 @@ Every attempted tool call records one of:
 
 Records include actor role and identity, ticket, request/response payloads,
 duration, risk, approval metadata, outcome, and stable error information.
-
