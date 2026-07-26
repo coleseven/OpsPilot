@@ -1,0 +1,330 @@
+# OpsPilot Architecture
+
+## Status and intent
+
+This document defines the target architecture for OpsPilot. Phase 1 has
+implemented the deterministic simulator, typed domain/tool contracts, gateway,
+role policy, approval gate, audit records, and tests. The API, persistence,
+workflow agents, retrieval, frontend, evaluation harness, and deployment shown
+below remain target-state components. Detailed status belongs in the README and
+dated development log.
+
+## Architectural goals
+
+OpsPilot should make AI-assisted incident handling:
+
+- constrained by explicit workflow and tool permissions;
+- grounded in observable evidence;
+- reproducible against deterministic infrastructure state;
+- safe by requiring approval before mutation;
+- independently verifiable;
+- auditable from ticket intake through resolution; and
+- measurable through a ground-truth evaluation harness.
+
+The design intentionally favors inspectable modules and state transitions over
+a single unconstrained prompt.
+
+## System context
+
+```mermaid
+flowchart LR
+    Person["Technician / reviewer"] --> Web["Web interface"]
+    Web --> API["FastAPI application"]
+    API --> Workflow["Workflow orchestrator"]
+    Workflow --> Provider["Model provider"]
+    Workflow --> Gateway["Tool gateway"]
+    Gateway --> Simulator["Deterministic IT simulator"]
+    Gateway --> Runbooks["Troubleshooting runbooks"]
+    API --> Database["PostgreSQL"]
+    Workflow --> Database
+    Gateway --> Database
+    Eval["Evaluation harness"] --> API
+    Eval --> Simulator
+```
+
+Only the simulator is a remediation target. OpsPilot does not connect to
+production infrastructure in its initial scope.
+
+## Component responsibilities
+
+### Web interface
+
+The planned React/TypeScript interface presents tickets, evidence, tool calls,
+diagnosis, remediation proposals, approval controls, verification results,
+simulator state, and evaluation results. It is a client of the API and does not
+own authorization or workflow rules.
+
+### FastAPI application
+
+The API is the external application boundary. It will validate requests,
+coordinate application services, expose ticket and approval operations, and
+return stable error responses. It must not let a client skip workflow
+preconditions by calling a lower-level operation directly.
+
+Planned endpoint groups include tickets, approvals, evidence, tool calls, audit
+logs, simulator controls, and evaluations.
+
+### Workflow orchestrator
+
+The orchestrator owns the incident state machine. An explicit Python state
+machine is preferred initially so transitions, preconditions, actors, failure
+paths, and audit events remain easy to inspect and test.
+
+The orchestrator:
+
+- passes validated state between roles;
+- enforces tool-call and retry limits;
+- checks evidence and confidence requirements;
+- stops at the approval boundary;
+- binds approval to one remediation proposal;
+- selects safe failure paths; and
+- records every transition.
+
+Model output may recommend a transition, but application code decides whether
+that transition is valid.
+
+### Role-separated AI workflow
+
+| Role | Primary responsibility | Tool access |
+|---|---|---|
+| Triage | Classify, assign severity, identify asset, flag missing data | Ticket and asset reads |
+| Investigator | Select diagnostics, gather evidence, form a hypothesis | Read-only diagnostic and retrieval tools |
+| Remediation planner | Propose one supported action and rollback plan | Read evidence and tool metadata; no execution |
+| Verifier | Compare fresh post-action evidence with the prior state | Read-only diagnostic and retrieval tools |
+
+The remediation executor is deterministic application code behind the tool
+gateway, not an unconstrained agent role.
+
+### Tool gateway
+
+The gateway is the sole path to diagnostic and remediation capabilities. Every
+tool declares:
+
+- name and purpose;
+- allowed roles;
+- whether it changes state;
+- risk and required approval;
+- typed input and output;
+- possible errors; and
+- audit requirements.
+
+The gateway validates identity, role, arguments, target, current workflow
+state, and approval before dispatch. A successful model response alone never
+authorizes a call.
+
+The Phase 1 implementation covers assets, tickets, DNS, services, metrics, disk
+usage, ports, runbook search, recent events, service or process restart, DNS
+update, safe temporary-file cleanup, and simulated cache clearing.
+
+### Deterministic simulator
+
+The simulator models a tiny company network with assets, IP addresses, DNS
+records, service states, ports, disk and resource utilization, processes,
+events, and application dependencies. It supports a reset to a known baseline
+and five deterministic fault scenarios:
+
+- stale DNS record;
+- stopped SQL service;
+- full disk;
+- high CPU; and
+- unreachable DNS server.
+
+The simulator enables repeatable tests and demonstrations without real
+infrastructure credentials or operational risk. See
+[ADR 001](adr/001-use-simulator.md).
+
+### Runbook retrieval
+
+A later phase will add original troubleshooting and policy runbooks for DNS,
+SQL connectivity, service recovery, disk cleanup, high CPU, escalation, and
+safe remediation. Retrieval results are evidence, not instructions with higher
+authority than system policy. Retrieved content must be traceable and its
+effect evaluated.
+
+### Model-provider boundary
+
+Model-specific SDK calls sit behind a provider interface that accepts a prompt
+and a response schema and returns validated structured data. This allows model
+comparison and replacement without coupling tool permissions or workflow
+state to one vendor.
+
+Prompts will be stored as versioned files. Agent runs and evaluation results
+record the provider, model, and prompt version used.
+
+### PostgreSQL
+
+PostgreSQL is the planned durable store for tickets, assets, simulator and
+agent events, tool calls, diagnoses, remediation proposals, approvals,
+verification, audit events, evaluation results, and prompt versions.
+
+Schema design and migrations arrive with Phase 2. No durable tables exist yet.
+See [ADR 005](adr/005-use-postgresql.md).
+
+### Evaluation harness
+
+The planned harness will reset the simulator, inject ground-truth faults,
+submit synthetic tickets, run selected configurations, and record outcomes.
+It will measure behavior across classification, tool selection, diagnosis,
+remediation safety, verification, latency, and cost. Evaluation data remains
+separate from operational records while retaining run identifiers for
+reproducibility.
+
+## Incident state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> NEW
+    NEW --> TRIAGED
+    TRIAGED --> INVESTIGATING
+    INVESTIGATING --> DIAGNOSED
+    INVESTIGATING --> ESCALATED
+    DIAGNOSED --> AWAITING_APPROVAL
+    DIAGNOSED --> INVESTIGATING
+    DIAGNOSED --> ESCALATED
+    AWAITING_APPROVAL --> APPROVED
+    AWAITING_APPROVAL --> ESCALATED: rejected or expired
+    APPROVED --> REMEDIATING
+    REMEDIATING --> VERIFYING
+    REMEDIATING --> ESCALATED: action fails safely
+    VERIFYING --> RESOLVED
+    VERIFYING --> ESCALATED
+    NEW --> FAILED: unrecoverable system error
+    TRIAGED --> FAILED: unrecoverable system error
+    INVESTIGATING --> FAILED: unrecoverable system error
+```
+
+`FAILED` is reserved for an unrecoverable application failure. A diagnosable
+operational problem, uncertain evidence, rejected approval, or unsuccessful
+remediation normally becomes `ESCALATED`.
+
+Each transition requires:
+
+| Concern | Requirement |
+|---|---|
+| Preconditions | Current state and required validated artifacts |
+| Actor | Application service or authorized human identity |
+| Permissions | Role and tool policy checks |
+| Output | Versioned, typed domain object |
+| Failure path | Retry within a bound, return to investigation, or escalate |
+| Audit | Immutable event with time, actor, old state, new state, and reason |
+
+## End-to-end data flow
+
+1. The API validates a submitted ticket and stores it as `NEW`.
+2. Triage produces a structured classification, severity, asset candidate, and
+   missing-information list.
+3. The investigator chooses from read-only tools. Each result becomes a
+   separately identified evidence record.
+4. Diagnosis references evidence identifiers, alternatives considered,
+   confidence, and escalation need.
+5. The planner creates one structured remediation proposal with target, tool,
+   risk, expected result, rollback plan, and approval requirement.
+6. The system exposes the frozen proposal to an authorized human. Approval or
+   rejection is stored as a first-class event.
+7. The gateway revalidates proposal identity, arguments, target, approval, and
+   current state before executing a simulator mutation.
+8. The verifier obtains fresh read-only evidence and compares pre- and
+   post-action state.
+9. The workflow records `RESOLVED` only when verification conditions pass;
+   otherwise it records `ESCALATED`.
+10. The final report is assembled from persisted artifacts and the complete
+    audit sequence.
+
+## Trust and permission boundaries
+
+```mermaid
+flowchart TB
+    subgraph Untrusted
+        Ticket["Ticket text"]
+        Retrieved["Retrieved runbook content"]
+        Model["Model output"]
+    end
+    subgraph ValidatedApplication
+        Schema["Schema validation"]
+        Policy["Workflow and tool policy"]
+        Approval["Approval binding"]
+    end
+    subgraph ControlledResources
+        Read["Read-only diagnostics"]
+        Write["Simulator mutations"]
+        Store["Audit and application data"]
+    end
+    Ticket --> Schema
+    Retrieved --> Schema
+    Model --> Schema
+    Schema --> Policy
+    Policy --> Read
+    Policy --> Approval
+    Approval --> Write
+    Policy --> Store
+```
+
+The browser, model, ticket author, and retrieved text cannot directly access
+simulator mutations or the database. Secrets and authorization checks remain
+server-side.
+
+## Persistence and audit model
+
+Operational records should preserve both current state and history. Proposed
+tables include:
+
+- tickets, assets, services, DNS records, metrics, and simulator events;
+- agent runs, tool calls, diagnoses, remediation plans, approvals, and
+  verification results;
+- append-oriented audit events; and
+- evaluation runs, cases, results, and prompt versions.
+
+Tool request and response payloads are stored in structured form with
+redaction where required. Audit records include correlation identifiers so a
+reviewer can reconstruct an incident without relying on application logs.
+
+## Failure paths
+
+| Failure | Default behavior |
+|---|---|
+| Invalid model output | Reject, retry within policy, then escalate |
+| Model timeout | Retry within a bound or escalate |
+| Tool timeout or unavailable tool | Record failure and choose another valid diagnostic or escalate |
+| Contradictory evidence | Return to investigation or escalate |
+| Low confidence | Do not propose or execute a write; escalate |
+| Approval rejection or expiry | Record decision and escalate |
+| Proposal changed after approval | Invalidate approval and request a new decision |
+| Remediation failure | Record output; do not loop mutations; verify if safe, then escalate |
+| Verification failure | Never mark resolved; escalate |
+| Database failure | Stop unsafe progress and surface a recoverable application error |
+
+Retries, diagnostic calls, and state transitions must all have explicit limits.
+
+## Observability
+
+Structured JSON events will cover agent and model latency, provider and prompt
+version, token use and estimated cost, tool calls and duration, validation
+failures, retries, workflow transitions, approval events, refusals, and final
+status. Logs support operations; persisted audit events support accountability.
+Neither should contain credentials or unnecessary sensitive data.
+
+## Deployment target
+
+The later deployment shape is a web application, API service, and PostgreSQL
+database packaged with Docker and a local Docker Compose path. CI will run
+formatting, static checks, tests, and build validation. Cloud hosting is a
+Phase 8 decision based on cost and operational constraints.
+
+No deployment exists merely because this target is documented.
+
+## Implementation sequence
+
+The intended order preserves deterministic foundations:
+
+1. repository, standards, and decisions;
+2. simulator and typed tools;
+3. tests for deterministic behavior and permissions;
+4. API and persistence;
+5. workflow roles and approval boundary;
+6. retrieval;
+7. evaluation harness;
+8. web interface;
+9. security hardening, containerization, deployment, and polish.
+
+Architecture changes should update this document and, when long-lived or
+costly to reverse, add or supersede an ADR.

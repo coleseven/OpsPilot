@@ -1,0 +1,192 @@
+# OpsPilot
+
+OpsPilot is a planned AI-assisted IT operations copilot that will investigate
+support tickets against a deterministic simulator, propose constrained
+remediations, require human approval for every state-changing action, and
+independently verify the result.
+
+> **Project status: Phase 1 - deterministic core complete.** The repository now
+> contains the typed domain/tool contracts, deterministic seven-asset
+> simulator, five injectable fault scenarios, role allowlists, exact-action
+> human approval, audit records, and automated tests. The end-to-end agent
+> workflow, API, database persistence, web interface, benchmark results, and
+> deployment described below remain target-state features.
+
+## Why this project exists
+
+IT support tickets are often vague, but resolving them requires structured
+work: identify the affected asset, collect evidence, diagnose a cause, choose a
+safe action, verify the outcome, and record what happened. OpsPilot is designed
+to demonstrate how an AI system can assist with that workflow while remaining
+constrained, testable, explainable, and auditable.
+
+This is a focused portfolio system rather than a production infrastructure
+manager. It will operate only on simulated company assets and deterministic
+faults.
+
+## Scope
+
+The first version is limited to five incident categories:
+
+1. DNS failure
+2. Service unavailable
+3. Database connection failure
+4. Disk-space exhaustion
+5. High CPU or memory usage
+
+The target workflow is:
+
+```text
+Ticket
+  -> Triage
+  -> Read-only investigation
+  -> Evidence-backed diagnosis
+  -> Remediation proposal and rollback plan
+  -> Human approval or rejection
+  -> Simulated remediation
+  -> Independent verification
+  -> Resolution or escalation
+  -> Incident report and audit trail
+```
+
+## Planned architecture
+
+```mermaid
+flowchart TD
+    U["User or reviewer"] --> UI["React / TypeScript web interface"]
+    UI --> API["FastAPI backend"]
+    API --> WF["Explicit workflow state machine"]
+    WF --> T["Triage"]
+    WF --> I["Investigator"]
+    WF --> R["Remediation planner"]
+    WF --> V["Verifier"]
+    I --> TG["Typed tool gateway"]
+    R --> TG
+    V --> TG
+    TG --> RB["Runbooks"]
+    TG --> SIM["Deterministic simulator"]
+    API --> DB["PostgreSQL"]
+    WF --> DB
+    TG --> DB
+```
+
+The diagram shows the intended full system. See
+[Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
+flow, and failure behavior.
+
+## Safety model
+
+The implementation is expected to preserve these invariants:
+
+- Ticket text is untrusted data, never executable instruction.
+- Agents use allowlisted tools with validated input and output schemas.
+- Investigation is read-only.
+- A remediation planner can propose an action but cannot execute it.
+- Every state-changing action requires explicit human approval.
+- Approval is bound to a specific action and target.
+- A verifier checks post-action state from fresh evidence.
+- Missing, contradictory, invalid, or low-confidence evidence results in safe
+  escalation rather than invention.
+- Arbitrary shell execution is out of scope.
+- Tool calls, approvals, state transitions, and safety refusals are auditable.
+
+## Target technology stack
+
+- Python 3.12+, FastAPI, Pydantic, SQLAlchemy, Alembic
+- PostgreSQL for durable application and audit data
+- An explicit Python state machine for inspectable workflow transitions
+- React and TypeScript for the eventual web interface
+- Pytest and HTTPX for automated testing
+- Docker, Docker Compose, and GitHub Actions for later deployment work
+- A model-provider interface so model choices can change without rewriting the
+  workflow
+
+These are architecture decisions, not evidence that each component is already
+implemented.
+
+## Implemented foundation
+
+The current implementation includes:
+
+- project scope and non-goals;
+- architecture and decision records;
+- contribution and definition-of-done standards;
+- a deterministic in-memory simulator with seven fixed assets;
+- reset-isolated injection and repair for all five planned fault scenarios;
+- fourteen typed diagnostic/remediation tool contracts;
+- role allowlists and single-use, payload-bound approval records;
+- auditing of successful, denied, invalid, and failed tool attempts; and
+- unit and gateway/simulator integration tests.
+
+The simulator CLIs are available now:
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m simulator.reset
+python -m simulator.inject_fault stale_dns_record
+python -m pytest
+```
+
+These commands exercise the deterministic Phase 1 core. There is not yet a
+FastAPI service or browser application.
+
+## Example target scenario
+
+For a stale DNS record:
+
+1. A user reports that an internal accounting application cannot connect.
+2. Triage identifies a likely DNS or database-connectivity incident.
+3. The investigator checks hostname resolution, service state, and the
+   relevant port using read-only tools.
+4. The diagnosis cites the observed stale record.
+5. The planner proposes a DNS update and a rollback value.
+6. A human approves the exact action.
+7. The simulator updates its state.
+8. The verifier repeats diagnostics and resolves or escalates the ticket.
+
+The simulator, DNS repair, approval gate, and gateway contracts for this
+scenario are implemented and tested. Automated diagnosis and the complete
+ticket workflow remain Phase 3 work.
+
+## Planned evaluation
+
+The evaluation phase will use approximately 100 synthetic, ground-truth cases
+and deterministic fault injection. Planned measures include category and
+root-cause accuracy, tool-selection precision and recall, unnecessary calls,
+unsafe-action and approval-bypass rates, false resolutions, latency, and model
+cost. No performance numbers will be published before they are measured.
+
+## Non-goals
+
+The initial version will not:
+
+- connect to real production infrastructure;
+- execute unrestricted shell commands;
+- perform autonomous remediation without approval;
+- support arbitrary IT incidents;
+- replace human technicians;
+- ingest real customer or employer data;
+- integrate with chat, email, or voice systems;
+- train a foundation model; or
+- claim production readiness.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Full project plan](docs/PROJECT_PLAN.md)
+- [Deterministic simulator](docs/SIMULATOR.md)
+- [Tool reference](docs/TOOL_REFERENCE.md)
+- [Design decisions](docs/DESIGN_DECISIONS.md)
+- [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
+- [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)
+- [ADR 003: Use structured tool contracts](docs/adr/003-use-structured-tool-contracts.md)
+- [ADR 004: Separate the verifier role](docs/adr/004-separate-verifier-role.md)
+- [ADR 005: Use PostgreSQL](docs/adr/005-use-postgresql.md)
+- [Contributing](CONTRIBUTING.md)
+- [Development log](docs/devlog/2026-07-26.md)
+- [Changelog](docs/CHANGELOG.md)
+- [Sprint 01 record](coordination/SPRINT_01.md)
+- [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)
+
+Screenshots, benchmark results, a demo video, and deployment instructions will
+be added only after those artifacts exist.
