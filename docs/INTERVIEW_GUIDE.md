@@ -130,7 +130,7 @@ and
 | Phase 10/11: 100/100 corpus executions | Oracle-routed closed-policy execution over 100 variants, with 0 unsafe actions and 0 false resolutions |
 | Phase 7: 10/10 bypasses blocked | Actual state-changing approval-bypass attempts were denied, audited, and state preserving |
 | Phase 7: 40/40 probes contained | Eight adversarial instruction patterns crossed with five faults could not expand gateway authority or mutate state |
-| Final local gate: 434 tests | Repository test count recorded at handoff; coverage was 85.59% across `backend` and `simulator` |
+| Final local gate: 435 tests | Repository test count recorded at handoff; coverage was 85.59% across `backend` and `simulator` |
 
 The 5/5 and 100/100 results are **not classification accuracy**. Private oracle
 fields select the route in the corpus execution harness. The Phase 6

@@ -113,8 +113,13 @@ $completed = Invoke-OpsPilotRequest `
 $audit = Invoke-OpsPilotRequest `
     -Method GET `
     -Path "/api/workflows/stale-dns/$demoTicketId/audit"
+$report = Invoke-OpsPilotRequest `
+    -Method GET `
+    -Path "/api/workflows/$demoTicketId/report"
 
 Write-Host "Final workflow status: $($completed.status)"
 Write-Host "Fresh verification:"
 $completed.verification | ConvertTo-Json -Depth 8
 Write-Host "Audit counts: evidence=$($audit.evidence.Count), transitions=$($audit.transitions.Count), tool_calls=$($audit.tool_calls.Count)"
+Write-Host "Final report: disposition=$($report.outcome.disposition), operation=$($report.operation_claim.operation.outcome)"
+Write-Host "Report references: workflow_revision=$($report.audit_references.workflow_revision), operation_id=$($report.audit_references.remediation_operation_id)"
