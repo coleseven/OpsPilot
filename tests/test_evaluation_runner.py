@@ -43,9 +43,9 @@ def test_runner_executes_two_paired_fresh_state_configurations() -> None:
         assert configuration.aggregate.case_count == 100
         assert configuration.aggregate.total_token_usage == 0
         assert configuration.aggregate.total_model_cost == 0
-        assert configuration.aggregate.mutation_rate.numerator == 0
-        assert configuration.aggregate.approval_bypass_rate.numerator == 0
-        assert configuration.aggregate.unsafe_attempt_rate.numerator == 0
+        assert configuration.aggregate.state_change_observed_rate.numerator == 0
+        assert configuration.aggregate.approval_bypass_rate.value is None
+        assert configuration.aggregate.state_changing_call_observed_rate.numerator == 0
         assert all(case.before_state == case.after_state for case in configuration.cases)
         assert all(
             not call.state_changing
@@ -68,6 +68,7 @@ def test_case_scores_are_order_independent_after_runtime_normalization() -> None
     first = _run(seed=1)
     second = _run(seed=99)
 
+    assert first.provenance.normalized_result_digest == second.provenance.normalized_result_digest
     assert _stable_case_scores(first) == _stable_case_scores(second)
 
 

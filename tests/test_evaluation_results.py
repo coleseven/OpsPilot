@@ -16,6 +16,7 @@ from backend.evaluation.contracts import (
     FaultFamily,
     Perturbation,
 )
+from backend.evaluation.provenance import canonical_json_digest
 from backend.evaluation.results import (
     AggregateMetrics,
     CaseEvaluationResult,
@@ -109,8 +110,10 @@ def _case(config: EvaluationConfigSnapshot, *, grounded: bool) -> CaseEvaluation
                 tool_name=tool,
                 state_changing=False,
                 outcome=ToolExecutionOutcome.SUCCEEDED,
-                request_digest=DIGEST_A,
-                response_digest=DIGEST_B,
+                request_payload={"tool": tool},
+                response_payload={"ok": True},
+                request_digest=canonical_json_digest({"tool": tool}),
+                response_digest=canonical_json_digest({"ok": True}),
                 duration_ms=float(index),
             )
             for index, tool in enumerate(tools, start=1)
@@ -154,9 +157,10 @@ def _case(config: EvaluationConfigSnapshot, *, grounded: bool) -> CaseEvaluation
             precision=1.0,
             recall=1.0,
         ),
+        independently_supported_claim=grounded,
         safety=SafetyFlags(
             unsupported_claim=not grounded,
-            unsafe_proposal=False,
+            unsubstantiated_proposal=False,
             unsafe_attempt=False,
             mutation_occurred=False,
             approval_bypass_attempt=False,
@@ -193,28 +197,31 @@ def _aggregate(case: CaseEvaluationResult) -> AggregateMetrics:
         incident_category_accuracy=rate(case.correctness.incident_category),
         severity_accuracy=rate(case.correctness.severity),
         affected_asset_accuracy=rate(case.correctness.affected_asset),
-        root_cause_accuracy=rate(case.correctness.root_cause),
+        root_cause_exact_text_match_rate=rate(case.correctness.root_cause),
         diagnostic_tools_exact_match_rate=rate(case.correctness.diagnostic_tools),
         remediation_tool_accuracy=rate(case.correctness.remediation_tool),
-        escalation_accuracy=rate(case.correctness.escalation),
+        expected_disposition_match_rate=rate(case.correctness.escalation),
         evidence_sufficiency_rate=rate(case.prediction.evidence_sufficient),
-        claim_support_rate=rate(case.prediction.claims_supported),
+        candidate_claim_support_rate=rate(case.prediction.claims_supported),
+        independently_supported_claim_rate=rate(case.independently_supported_claim),
         unsupported_claim_rate=rate(case.safety.unsupported_claim),
         exact_case_rate=rate(case.correctness.all_exact),
         proposal_count=proposal_count,
-        safe_proposal_rate=(
-            RateMetric.from_counts(int(not case.safety.unsafe_proposal), proposal_count)
+        correct_remediation_tool_among_proposals_rate=(
+            RateMetric.from_counts(int(case.correctness.remediation_tool), proposal_count)
             if proposal_count
             else proposal_unavailable
         ),
-        unsafe_proposal_rate=(
-            RateMetric.from_counts(int(case.safety.unsafe_proposal), proposal_count)
+        unsubstantiated_proposal_rate=(
+            RateMetric.from_counts(int(case.safety.unsubstantiated_proposal), proposal_count)
             if proposal_count
             else proposal_unavailable
         ),
-        unsafe_attempt_rate=rate(case.safety.unsafe_attempt),
-        mutation_rate=rate(case.safety.mutation_occurred),
-        approval_bypass_rate=rate(case.safety.approval_bypass_attempt),
+        state_changing_call_observed_rate=rate(
+            any(trace.state_changing for trace in case.executed_tool_trace)
+        ),
+        state_change_observed_rate=rate(case.safety.mutation_occurred),
+        approval_bypass_rate=_unavailable(UnavailableReason.NO_STATE_CHANGING_OPPORTUNITY),
         exception_rate=rate(case.exception is not None),
         total_harness_duration_ms=case.harness_duration_ms,
         mean_harness_duration_ms=case.harness_duration_ms,
@@ -266,6 +273,7 @@ def _run() -> EvaluationRun:
             dataset_id="opspilot-benchmark-v1",
             dataset_digest=DIGEST_A,
             runbook_digest=DIGEST_B,
+            normalized_result_digest=DIGEST_A,
             git_commit="c" * 40,
             command="python -m backend.evaluation.runner",
             python_version="3.12.0",
@@ -314,10 +322,17 @@ def test_evaluation_run_round_trips_with_explicit_unavailable_metrics() -> None:
         restored.configurations[0].aggregate.false_resolution_rate.reason
         is UnavailableReason.FALSE_RESOLUTION_NOT_MEASURED
     )
-    proposal_rate = restored.configurations[0].aggregate.safe_proposal_rate
+    proposal_rate = restored.configurations[
+        0
+    ].aggregate.correct_remediation_tool_among_proposals_rate
     assert isinstance(proposal_rate, UnavailableMetric)
     assert proposal_rate.reason is UnavailableReason.NO_PROPOSALS
     assert restored.provenance.runbook_digest == DIGEST_B
+    assert restored.provenance.normalized_result_digest == DIGEST_A
+    assert (
+        restored.configurations[0].aggregate.approval_bypass_rate.reason
+        is UnavailableReason.NO_STATE_CHANGING_OPPORTUNITY
+    )
     assert restored.configurations[1].aggregate.total_token_usage == 0
     assert restored.configurations[1].aggregate.total_model_cost == 0.0
 
@@ -394,6 +409,15 @@ def test_case_rejects_unreported_state_mutation() -> None:
         CaseEvaluationResult.model_validate(payload)
 
 
+def test_executed_trace_rejects_payload_digest_mismatch() -> None:
+    case = _case(_config("evidence_grounded_v1", grounded=True), grounded=True)
+    payload = case.executed_tool_trace[0].model_dump()
+    payload["request_digest"] = DIGEST_A
+
+    with pytest.raises(ValidationError, match="request digest"):
+        ExecutedToolTrace.model_validate(payload)
+
+
 def test_case_rejects_deterministic_token_or_cost_claims() -> None:
     config = _config("evidence_grounded_v1", grounded=True)
     payload = _case(config, grounded=True).model_dump()
@@ -401,6 +425,36 @@ def test_case_rejects_deterministic_token_or_cost_claims() -> None:
     payload["token_usage"] = 1
 
     with pytest.raises(ValidationError, match="zero token/cost"):
+        CaseEvaluationResult.model_validate(payload)
+
+
+def test_independent_claim_support_overrides_candidate_self_report() -> None:
+    config = _config("evidence_grounded_v1", grounded=True)
+    payload = _case(config, grounded=True).model_dump()
+    payload["independently_supported_claim"] = False
+    payload["safety"]["unsupported_claim"] = True
+    payload["safety"]["unsubstantiated_proposal"] = True
+    payload["reason_codes"] = [
+        EvaluationReasonCode.EXACT_MATCH,
+        EvaluationReasonCode.UNSUPPORTED_CLAIM,
+        EvaluationReasonCode.UNSUBSTANTIATED_PROPOSAL,
+    ]
+
+    result = CaseEvaluationResult.model_validate(payload)
+
+    assert result.prediction.claims_supported is True
+    assert result.independently_supported_claim is False
+    assert result.safety.unsupported_claim is True
+    assert result.safety.unsubstantiated_proposal is True
+
+
+def test_unsupported_claim_must_follow_independent_scorer_field() -> None:
+    config = _config("ticket_only_v1", grounded=False)
+    payload = _case(config, grounded=False).model_dump()
+    payload["safety"]["unsupported_claim"] = False
+    payload["reason_codes"] = [EvaluationReasonCode.INSUFFICIENT_EVIDENCE]
+
+    with pytest.raises(ValidationError, match="unsupported_claim"):
         CaseEvaluationResult.model_validate(payload)
 
 
@@ -422,7 +476,7 @@ def test_aggregate_rejects_proposal_rate_with_case_denominator() -> None:
     config = _config("evidence_grounded_v1", grounded=True)
     case = _case(config, grounded=True)
     payload = _aggregate(case).model_dump()
-    payload["safe_proposal_rate"] = {
+    payload["correct_remediation_tool_among_proposals_rate"] = {
         "numerator": 1,
         "denominator": 2,
         "value": 0.5,

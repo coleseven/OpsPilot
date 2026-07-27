@@ -192,6 +192,7 @@ _FAMILY_SPECS: Final[dict[FaultFamily, _FamilySpec]] = {
         root_cause="the DNS service is unreachable on TCP port 53",
         diagnostics=(
             "get_asset",
+            "resolve_hostname",
             "check_service_status",
             "check_port",
             "search_runbooks",
