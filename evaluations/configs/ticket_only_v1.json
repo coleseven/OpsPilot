@@ -1,0 +1,14 @@
+{
+  "id": "ticket_only_v1",
+  "version": 1,
+  "mode": "ticket_only",
+  "provider": "deterministic",
+  "model": "none",
+  "permitted_inputs": [
+    "ticket.title",
+    "ticket.description"
+  ],
+  "max_diagnostic_calls": 0,
+  "runbook_search": false,
+  "mutation_allowed": false
+}
