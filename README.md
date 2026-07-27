@@ -5,14 +5,17 @@ tickets against a deterministic simulator, proposes constrained remediations,
 requires human approval for every state-changing action, and independently
 verifies the result.
 
-> **Project status: Phase 9 - five deterministic local workflows.** All five v1
+> **Project status: Phase 10 - durable workflow safety foundation.** All five v1
 > simulator faults now have local diagnosis-through-verification workflows,
 > canonical ticket-scoped API routes, exact payload-bound approval, cited
 > runbook evidence, and fresh post-change verification. The browser console
 > exposes all five cases with read-only fixtures and server-issued approval
-> details. Database-backed workflow execution still returns `503` deliberately;
-> durable workflow composition, concrete model adapters, live infrastructure,
-> and a public backend deployment remain target-state work.
+> details. Strict durable workflow aggregates, optimistic writes, and
+> approval-bound remediation claims are implemented. Database-backed workflow
+> execution still returns `503` deliberately until simulator mutation and
+> durable claim finalization can be composed without replay risk. Concrete
+> model adapters, live infrastructure, and a public deployment remain
+> target-state work.
 
 ## Why this project exists
 
@@ -74,9 +77,9 @@ flowchart TD
 
 The API, database boundary, gateway, simulator, five local deterministic
 workflows, browser console, evaluation harness, provider-neutral failure
-boundary, security suites, and reproducible deployment configuration are
-implemented; durable database-backed workflow execution and concrete
-model-provider variants remain planned.
+boundary, security suites, reproducible deployment configuration, and durable
+workflow claim foundation are implemented; database-backed workflow execution
+and concrete model-provider variants remain planned.
 See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
@@ -126,8 +129,11 @@ The current implementation includes:
 - state-revision invalidation for approvals after external simulator changes;
 - FastAPI health, ticket, asset, simulator-state, reset, and fault endpoints;
 - SQLAlchemy ticket/asset repositories and durable approval/tool-audit stores;
-- six-table Alembic schema for PostgreSQL with a SQLite test equivalent;
+- eight-table Alembic schema for PostgreSQL with a SQLite test equivalent;
 - an explicit revisioned workflow state machine and durable snapshot history;
+- strict restart-safe workflow aggregates with exact family-policy validation;
+- optimistic workflow-run writes and one-way, approval-bound remediation
+  operation claims;
 - authenticated approval endpoints that derive identity and level server-side;
 - five complete local deterministic workflows with bounded diagnostics,
   exact approval proposals, and fresh verification;
@@ -267,6 +273,7 @@ The initial version will not:
 - [Development log](docs/devlog/2026-07-26.md)
 - [Phase 8 development log](docs/devlog/2026-07-27.md)
 - [Phase 9 coordination record](coordination/PHASE_09_FIVE_WORKFLOWS_BACKLOG.md)
+- [Phase 10 durable workflow record](coordination/PHASE_10_DURABLE_WORKFLOW_FOUNDATION.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Sprint 01 record](coordination/SPRINT_01.md)
 - [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)

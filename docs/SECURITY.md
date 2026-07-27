@@ -72,6 +72,20 @@ Synchronous adapters are not preempted by the gateway deadline. They must be
 non-blocking, as the deterministic simulator is, or provide their own bounded
 isolation before production use.
 
+### Durable dispatch claims
+
+Phase 10 adds a second replay boundary for future database-backed execution.
+The current workflow aggregate freezes the exact tool, payload, digest,
+approval authority, simulator revision, and backend runtime epoch. Claiming a
+write conditionally consumes that exact approved row and creates a unique
+remediation operation in the same database transaction.
+
+The claim has no timeout, lease, or automatic recovery to an unclaimed state.
+After dispatch might have started, only a one-way terminal outcome is allowed.
+An uncertain outcome is durable and requires reconciliation. Database-backed
+execution remains disabled because the process-local simulator mutation cannot
+yet participate in that transaction.
+
 ### Audit confidentiality and integrity
 
 Every gateway success, denial, invalid contract, timeout, and post-approval

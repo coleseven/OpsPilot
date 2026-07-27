@@ -10,7 +10,17 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import TypeDecorator
 
@@ -127,6 +137,163 @@ class WorkflowStateRecord(Base):
     revision: Mapped[int] = mapped_column(Integer)
     payload: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, default=dict)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+
+
+class WorkflowRunRecord(Base):
+    """Current durable workflow aggregate used for restart-safe rehydration."""
+
+    __tablename__ = "workflow_runs"
+    __table_args__ = (
+        CheckConstraint(
+            "context_schema_version = 1",
+            name="ck_workflow_runs_context_schema_version",
+        ),
+        CheckConstraint(
+            "workflow_revision >= 0",
+            name="ck_workflow_runs_workflow_revision",
+        ),
+        CheckConstraint(
+            "storage_revision >= 0",
+            name="ck_workflow_runs_storage_revision",
+        ),
+        CheckConstraint(
+            "fault_family IN "
+            "('stale_dns_record', 'sql_service_stopped', 'disk_full', 'high_cpu', "
+            "'dns_server_unreachable')",
+            name="ck_workflow_runs_fault_family",
+        ),
+        CheckConstraint(
+            "status IN "
+            "('new', 'triaged', 'investigating', 'diagnosed', 'awaiting_approval', "
+            "'approved', 'remediating', 'verifying', 'resolved', 'escalated', 'failed')",
+            name="ck_workflow_runs_status",
+        ),
+        CheckConstraint(
+            "write_state IN ('not_claimed', 'claimed', 'succeeded', 'failed', 'indeterminate')",
+            name="ck_workflow_runs_write_state",
+        ),
+        UniqueConstraint("approval_id", name="uq_workflow_runs_approval_id"),
+    )
+
+    ticket_id: Mapped[UUID] = mapped_column(
+        ForeignKey("tickets.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    context_schema_version: Mapped[int] = mapped_column(Integer, default=1)
+    fault_family: Mapped[str] = mapped_column(String(40), index=True)
+    status: Mapped[str] = mapped_column(String(40), index=True)
+    workflow_revision: Mapped[int] = mapped_column(Integer)
+    storage_revision: Mapped[int] = mapped_column(Integer)
+    runtime_epoch: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), index=True)
+    view: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE)
+    remediation_tool_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    remediation_payload: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON_TYPE,
+        nullable=True,
+    )
+    approval_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("approvals.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    approval_payload_digest: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
+    approval_risk_level: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    approval_required_level: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+    approval_state_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    strategy_state: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE, default=dict)
+    write_state: Mapped[str] = mapped_column(
+        String(20),
+        default="not_claimed",
+        index=True,
+    )
+    write_claim_token: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        nullable=True,
+        unique=True,
+    )
+    write_claimed_at: Mapped[datetime | None] = mapped_column(
+        UTCDateTime(),
+        nullable=True,
+    )
+    write_completed_at: Mapped[datetime | None] = mapped_column(
+        UTCDateTime(),
+        nullable=True,
+    )
+    remediation_state_revision: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    remediation_tool_call_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("tool_calls.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+
+
+class RemediationOperationRecord(Base):
+    """Irreversible dispatch claim and reconciliation state for one approval."""
+
+    __tablename__ = "remediation_operations"
+    __table_args__ = (
+        CheckConstraint(
+            "state_revision_before >= 0",
+            name="ck_remediation_operations_revision_before",
+        ),
+        CheckConstraint(
+            "state_revision_after IS NULL OR state_revision_after >= 0",
+            name="ck_remediation_operations_revision_after",
+        ),
+        CheckConstraint(
+            "outcome IN ('claimed', 'succeeded', 'failed', 'indeterminate')",
+            name="ck_remediation_operations_outcome",
+        ),
+        CheckConstraint(
+            "(outcome = 'claimed' AND completed_at IS NULL "
+            "AND state_revision_after IS NULL AND tool_call_id IS NULL) "
+            "OR (outcome <> 'claimed' AND completed_at IS NOT NULL)",
+            name="ck_remediation_operations_completion",
+        ),
+        CheckConstraint(
+            "outcome <> 'succeeded' "
+            "OR (state_revision_after IS NOT NULL AND tool_call_id IS NOT NULL)",
+            name="ck_remediation_operations_success",
+        ),
+        CheckConstraint(
+            "(outcome = 'indeterminate' AND reconciliation_required) "
+            "OR (outcome <> 'indeterminate' AND NOT reconciliation_required)",
+            name="ck_remediation_operations_reconciliation",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    ticket_id: Mapped[UUID] = mapped_column(
+        ForeignKey("workflow_runs.ticket_id", ondelete="CASCADE"),
+        index=True,
+    )
+    approval_id: Mapped[UUID] = mapped_column(
+        ForeignKey("approvals.id", ondelete="RESTRICT"),
+        unique=True,
+        index=True,
+    )
+    tool_name: Mapped[str] = mapped_column(String(100))
+    request_payload: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE)
+    payload_digest: Mapped[str] = mapped_column(String(64))
+    runtime_epoch: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), index=True)
+    state_revision_before: Mapped[int] = mapped_column(Integer)
+    state_revision_after: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    outcome: Mapped[str] = mapped_column(String(20), default="claimed", index=True)
+    reconciliation_required: Mapped[bool] = mapped_column(Boolean, default=False)
+    tool_call_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("tool_calls.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    started_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+    completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
 
 
 class AuditEventRecord(Base):

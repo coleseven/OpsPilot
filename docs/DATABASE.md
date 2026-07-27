@@ -13,6 +13,8 @@ and PostgreSQL in deployed environments. UUID columns use SQLAlchemy's portable
 | `approvals` | Human approval decisions, state revision, expiration, and consumption |
 | `tool_calls` | Structured requests, responses, policy outcome, and duration |
 | `workflow_states` | Revisioned workflow-state snapshots per ticket |
+| `workflow_runs` | Complete current workflow aggregate and optimistic revision |
+| `remediation_operations` | Irreversible approval-bound dispatch claim and outcome |
 | `audit_events` | Append-only security and workflow history |
 
 `tickets` owns the incident lifecycle. The other tables reference it with
@@ -36,6 +38,18 @@ to immutable snapshots. `(ticket_id, revision)` remains unique.
 transitions select the record for update where the database supports row locks,
 then flush the decision in the same transaction. This avoids sharing a
 non-thread-safe SQLAlchemy session across API requests.
+
+`workflow_runs` stores the validated current context needed for restart-safe
+rehydration: the public workflow view, exact closed-policy tool and payload,
+approval scope and digest, strategy state, runtime epoch, and write lifecycle.
+Rows use a separate `storage_revision` for compare-and-swap updates.
+
+`remediation_operations` is an independent one-row-per-approval ledger. A
+claim consumes the exact durable approval and creates the operation in the same
+database transaction. Claims have no lease or automatic expiry: once dispatch
+may have started, a crash cannot make the approval reusable. Terminal outcomes
+are one-way, and an uncertain result is marked `indeterminate` with
+reconciliation required.
 
 ## Transactions
 
@@ -61,4 +75,5 @@ alembic upgrade head
 ```
 
 Set the Alembic `sqlalchemy.url` from deployment configuration rather than
-committing credentials. The initial migration is `0001_initial`.
+committing credentials. The current head is
+`0002_durable_workflow_runs`.

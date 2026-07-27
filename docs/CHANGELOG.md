@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased - Phase 9
+## Unreleased - Phase 10
+
+- Added a strict, versioned durable workflow aggregate for all five closed
+  fault families, including complete workflow view, approval scope, exact
+  remediation payload, strategy state, and runtime epoch.
+- Added optimistic current-run persistence and an independent remediation
+  operation ledger with one operation per approval.
+- Made remediation claims atomically consume the exact durable approval and
+  permanently prevent automatic replay or lease-based reclamation.
+- Added one-way succeeded, failed, and reconciliation-required indeterminate
+  operation outcomes.
+- Added restart, corruption, stale-writer, payload-substitution, runtime-epoch,
+  replay, and irreversible-claim tests.
+- Kept database-backed execution deliberately unavailable with `503`: the
+  process-local simulator cannot yet make mutation atomic with PostgreSQL claim
+  finalization.
+- Made no live-infrastructure, production-readiness, or model-quality claim and
+  used no metered model API.
+
+## 0.9.0 - 2026-07-27
 
 - Generalized the deterministic workflow service from stale DNS to exactly five
   closed local policies: stale DNS, stopped SQL, disk exhaustion, high CPU, and

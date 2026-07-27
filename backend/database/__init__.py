@@ -7,8 +7,10 @@ from .models import (
     ApprovalRecord,
     AssetRecord,
     AuditEventRecord,
+    RemediationOperationRecord,
     TicketRecord,
     ToolCallRecord,
+    WorkflowRunRecord,
     WorkflowStateRecord,
 )
 from .repositories import (
@@ -30,6 +32,13 @@ from .workflow import (
     WorkflowStateConflictError,
     WorkflowStateNotFoundError,
 )
+from .workflow_runs import (
+    RemediationOperationConflictError,
+    SQLAlchemyWorkflowRunRepository,
+    WorkflowRunClaimError,
+    WorkflowRunConflictError,
+    WorkflowRunNotFoundError,
+)
 
 __all__ = [
     "ApprovalRecord",
@@ -38,16 +47,23 @@ __all__ = [
     "Base",
     "DuplicateAssetError",
     "DuplicateTicketError",
+    "RemediationOperationConflictError",
+    "RemediationOperationRecord",
     "SQLAlchemyApprovalStore",
     "SQLAlchemyAssetRepository",
     "SQLAlchemyAuditRepository",
     "SQLAlchemyTicketRepository",
     "SQLAlchemyTicketService",
     "SQLAlchemyToolCallAuditSink",
+    "SQLAlchemyWorkflowRunRepository",
     "SQLAlchemyWorkflowStateRepository",
     "SessionFactory",
     "TicketRecord",
     "ToolCallRecord",
+    "WorkflowRunClaimError",
+    "WorkflowRunConflictError",
+    "WorkflowRunNotFoundError",
+    "WorkflowRunRecord",
     "WorkflowStateConflictError",
     "WorkflowStateNotFoundError",
     "WorkflowStateRecord",

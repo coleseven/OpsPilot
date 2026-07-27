@@ -3,7 +3,8 @@
 ## Implemented scope
 
 Phase 9 implements five local deterministic incident workflows without a model
-call:
+call. Phase 10 adds the durable aggregate and irreversible dispatch-claim
+foundation needed to make those workflows restart-safe:
 
 ```text
 NEW
@@ -99,12 +100,21 @@ Workflow history storage enforces revision `0` followed by exact `+1`
 snapshots. PostgreSQL has unique ticket/revision constraints, durable approval
 records, and tool-call audit adapters.
 
-Database-backed workflow execution nevertheless remains unavailable. Existing
-records cannot yet safely rehydrate the complete workflow context, exact
-pending payload, strategy state, and verification snapshot in one transactional
-unit of work. The API therefore returns `503` in database mode rather than
-combining durable tickets with a process-local approval or workflow authority.
-The completed five-family path is the deterministic in-memory local demo.
+Phase 10 adds a strict current-run aggregate containing the full workflow view,
+closed-family remediation payload, approval digest and authority, strategy
+state, runtime epoch, and write lifecycle. Repository updates use an
+independent storage revision. Claiming a write atomically consumes the exact
+approved record and inserts a unique operation for that approval. A claim is
+never leased, expired, or automatically reclaimed; its terminal outcome can
+advance only once to succeeded, failed, or indeterminate.
+
+Database-backed workflow execution nevertheless remains unavailable. The
+current simulator mutates process-local state, so its write cannot be committed
+atomically with PostgreSQL. Enabling the route now could leave a mutation with
+a rolled-back claim or invite replay after an uncertain crash. The API
+therefore returns `503` in database mode until a dispatch/finalization adapter
+can preserve the new one-way claim semantics end to end. The completed
+five-family path remains the deterministic in-memory local demo.
 
 ## Failure handling
 

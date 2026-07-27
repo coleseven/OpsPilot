@@ -12,9 +12,11 @@ Phases 6 and 7 add deterministic evaluation and adversarial security suites.
 Phase 8 adds production-safe configuration and observability, non-root
 containers, a health-ordered local stack, and continuous-integration gates.
 Phase 9 extends the same closed workflow policy to all five local simulator
-faults and exposes them through ticket-scoped API and browser views. Durable
-database-backed workflow execution, concrete model-provider variants, and
-public cloud deployment remain target-state components.
+faults and exposes them through ticket-scoped API and browser views. Phase 10
+adds a complete durable workflow aggregate, optimistic persistence, and an
+irreversible approval-bound operation claim. Database-backed workflow execution,
+concrete model-provider variants, and public cloud deployment remain
+target-state components.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -79,8 +81,8 @@ use deterministic memory storage.
 Canonical workflow routes are scoped only by ticket ID. The API maps trusted
 ticket category and affected-asset identity to one closed fault policy; a caller
 cannot select a family or submit a remediation payload. Database-backed
-workflow calls remain `503` fail-closed because complete durable workflow
-rehydration and transactional approval consumption are not yet composed.
+workflow calls remain `503` fail-closed because the process-local simulator
+cannot yet make mutation atomic with durable dispatch finalization.
 
 Phase 8 distinguishes process liveness from ticket-store readiness and emits
 bounded JSON request logs with UUID correlation IDs. Production settings
@@ -203,11 +205,17 @@ phases add diagnosis, remediation, verification, evaluation, and prompt-version
 records. See [ADR 005](adr/005-use-postgresql.md) and
 [Database](DATABASE.md).
 
-Those durable records are not yet sufficient to rehydrate a complete workflow
-run, including evidence, the exact pending payload, strategy state, and fresh
-verification context. For that reason the database-backed API does not compose
-the in-memory workflow service and returns `503` instead of weakening approval
-atomicity or audit continuity.
+Phase 10 adds a strict current workflow aggregate containing its complete view,
+exact family-policy payload, approval scope, strategy state, runtime epoch, and
+write lifecycle. An optimistic repository can atomically consume the exact
+durable approval and create a unique, irreversible remediation-operation claim.
+Claims do not expire or become reusable after a crash, and uncertain outcomes
+require reconciliation.
+
+This foundation intentionally is not wired to the database-backed API. The
+simulator mutation remains process-local and therefore cannot share the
+PostgreSQL claim transaction. The API continues to return `503` rather than
+risk a committed mutation with a rolled-back claim or an unsafe retry.
 
 ### Deployment boundary
 

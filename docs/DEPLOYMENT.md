@@ -189,7 +189,7 @@ future release. Backup-and-restore is the conservative rollback boundary.
 | Approval returns `401` | Configure all reviewer values and send the matching bearer token |
 | Workflow completion returns `409` | The exact approval is absent, rejected, expired, stale, or already consumed |
 | Frontend says fixture mode | Confirm the API is ready and the same-origin `/api` route is reachable |
-| Database workflow returns `503` | Expected: all five workflows deliberately fail closed until complete durable workflow/approval composition exists |
+| Database workflow returns `503` | Expected: durable claim primitives exist, but execution stays fail closed until simulator mutation and PostgreSQL finalization can be composed safely |
 
 ## CI and deployment limits
 
@@ -208,14 +208,15 @@ use bounded compatible ranges rather than a fully hash-locked transitive set,
 and the frontend gateway supports HTTP request proxying but not WebSocket
 upgrades. Neither path is required by the v1 deterministic application.
 
-The Compose API uses PostgreSQL and therefore does not execute Phase 9
+The Compose API uses PostgreSQL and therefore does not execute Phase 10
 workflows; canonical workflow routes return `503` by design. The five complete
 paths are verified in the process-local deterministic runtime. The container
 stack demonstrates build, health, storage, proxying, and hardening—not durable
 workflow execution, production readiness, or live-infrastructure remediation.
 
-The Phase 8 stack was locally verified with Docker 29.1.3 and Compose 2.40.3:
-both images built from source, a clean database migrated to `0001_initial`, all
-long-running services became healthy, the browser gateway proxied the API,
-hardening and log-redaction checks passed, and the named database volume
-survived a Compose down/up cycle.
+The Phase 10 stack was locally verified on the existing named database volume:
+both images built from source, Alembic advanced to
+`0002_durable_workflow_runs`, the two new tables were inspected in PostgreSQL,
+and all long-running services became healthy. Earlier Phase 8 verification also
+covered the browser gateway, hardening, log redaction, and volume survival
+across a Compose down/up cycle.

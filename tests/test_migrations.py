@@ -6,7 +6,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 
 def test_alembic_uses_runtime_database_url(
@@ -25,15 +25,37 @@ def test_alembic_uses_runtime_database_url(
     engine = create_engine(runtime_url)
     try:
         table_names = set(inspect(engine).get_table_names())
+        with engine.connect() as connection:
+            version = connection.scalar(text("SELECT version_num FROM alembic_version"))
     finally:
         engine.dispose()
 
+    assert version == "0002_durable_workflow_runs"
     assert {
         "alembic_version",
         "tickets",
         "assets",
         "approvals",
         "tool_calls",
+        "workflow_runs",
         "workflow_states",
+        "remediation_operations",
         "audit_events",
     } <= table_names
+
+    command.downgrade(config, "0001_initial")
+    downgraded_engine = create_engine(runtime_url)
+    try:
+        downgraded_tables = set(inspect(downgraded_engine).get_table_names())
+    finally:
+        downgraded_engine.dispose()
+    assert "workflow_runs" not in downgraded_tables
+    assert "remediation_operations" not in downgraded_tables
+
+    command.upgrade(config, "head")
+    upgraded_engine = create_engine(runtime_url)
+    try:
+        upgraded_tables = set(inspect(upgraded_engine).get_table_names())
+    finally:
+        upgraded_engine.dispose()
+    assert {"workflow_runs", "remediation_operations"} <= upgraded_tables

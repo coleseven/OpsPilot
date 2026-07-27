@@ -18,6 +18,14 @@ from .orchestrator import (
     WorkflowApprovalRequest,
     WorkflowRun,
 )
+from .persistence import (
+    DurableWorkflowRun,
+    WorkflowRuntimeEpochMismatchError,
+    WorkflowWriteState,
+    build_durable_workflow_run,
+    new_runtime_epoch,
+    require_runtime_epoch,
+)
 from .state_machine import (
     TRANSITION_RULES,
     IncidentWorkflow,
@@ -31,6 +39,7 @@ from .state_machine import (
 __all__ = [
     "TRANSITION_RULES",
     "DeterministicWorkflowService",
+    "DurableWorkflowRun",
     "IllegalTransitionError",
     "IncidentWorkflow",
     "InvalidTransitionInputError",
@@ -48,6 +57,11 @@ __all__ = [
     "WorkflowNotReadyError",
     "WorkflowRun",
     "WorkflowRunNotFoundError",
+    "WorkflowRuntimeEpochMismatchError",
     "WorkflowTransitionError",
     "WorkflowTransitionEvent",
+    "WorkflowWriteState",
+    "build_durable_workflow_run",
+    "new_runtime_epoch",
+    "require_runtime_epoch",
 ]

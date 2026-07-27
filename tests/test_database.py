@@ -258,8 +258,10 @@ def test_metadata_contains_initial_migration_tables(database) -> None:
         "approvals",
         "assets",
         "audit_events",
+        "remediation_operations",
         "tickets",
         "tool_calls",
+        "workflow_runs",
         "workflow_states",
     }
     assert expected == set(Base.metadata.tables)
