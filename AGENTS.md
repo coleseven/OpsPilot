@@ -59,6 +59,8 @@ implemented. Phase 4 deterministic, citation-backed runbook retrieval is also
 implemented. Phase 5 provides the browser operations console and safe workflow
 API surface. Phase 6 provides the deterministic 100-case evaluation harness,
 paired read-only configurations, independent evidence scoring, and reproducible
-result artifacts. Additional fault workflows, adversarial security testing,
-model-provider implementations, and production hardening remain future work
-unless explicitly assigned.
+result artifacts. Phase 7 provides deterministic approval-bypass and
+prompt-injection boundary suites, provider-output failure handling, bounded
+asynchronous timeouts, retry limits, and indeterminate write-outcome auditing.
+Additional fault workflows, concrete model-provider adapters, and Phase 8
+deployment hardening remain future work unless explicitly assigned.

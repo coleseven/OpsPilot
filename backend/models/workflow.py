@@ -73,4 +73,5 @@ class WorkflowRunLimits(ContractModel):
     """Deterministic safety budgets for one workflow run."""
 
     max_diagnostic_tool_calls: int = Field(default=8, ge=1, le=20)
+    max_diagnostic_attempts_per_tool: int = Field(default=2, ge=1, le=3)
     max_remediation_attempts: int = Field(default=1, ge=1, le=2)

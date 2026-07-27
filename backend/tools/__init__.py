@@ -8,11 +8,13 @@ from .exceptions import (
     ApprovalRequiredError,
     InvalidApprovalError,
     ToolAuthorizationError,
+    ToolCancellationError,
     ToolExecutionError,
     ToolGatewayError,
     ToolInputValidationError,
     ToolNotFoundError,
     ToolOutputValidationError,
+    ToolTimeoutError,
 )
 from .gateway import ToolBackend, ToolExecutionContext, ToolGateway
 from .registry import ToolRegistry, ToolSpec
@@ -28,6 +30,7 @@ __all__ = [
     "InvalidApprovalError",
     "ToolAuthorizationError",
     "ToolBackend",
+    "ToolCancellationError",
     "ToolExecutionContext",
     "ToolExecutionError",
     "ToolGateway",
@@ -37,6 +40,7 @@ __all__ = [
     "ToolOutputValidationError",
     "ToolRegistry",
     "ToolSpec",
+    "ToolTimeoutError",
     "build_default_registry",
     "payload_digest",
 ]

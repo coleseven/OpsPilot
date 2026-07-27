@@ -81,5 +81,6 @@ class ApprovalStatus(StrEnum):
 class ToolCallOutcome(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED = "failed"
+    INDETERMINATE = "indeterminate"
     DENIED = "denied"
     INVALID = "invalid"

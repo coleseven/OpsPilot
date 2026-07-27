@@ -32,7 +32,7 @@ from backend.models import (
 )
 from backend.models.base import ContractModel, JsonObject
 from backend.tools import ToolExecutionContext, ToolGateway
-from backend.tools.exceptions import ToolGatewayError
+from backend.tools.exceptions import ToolGatewayError, ToolTimeoutError
 
 from .errors import (
     UnsupportedWorkflowError,
@@ -359,24 +359,34 @@ class StaleDnsWorkflow:
         role: AgentRole,
         summary: str,
     ) -> EvidenceRecord | None:
-        if context.view.diagnostic_tool_calls_used >= self.limits.max_diagnostic_tool_calls:
-            self._escalate(context, "Diagnostic tool-call limit exhausted")
-            return None
+        for attempt in range(1, self.limits.max_diagnostic_attempts_per_tool + 1):
+            if context.view.diagnostic_tool_calls_used >= self.limits.max_diagnostic_tool_calls:
+                self._escalate(context, "Diagnostic tool-call limit exhausted")
+                return None
 
-        context.view.diagnostic_tool_calls_used += 1
-        try:
-            result, tool_call = await self.gateway.execute_with_record(
-                tool_name,
-                payload,
-                ToolExecutionContext(
-                    ticket_id=context.view.ticket_id,
-                    agent_role=role,
-                    actor_id=f"{role.value}-agent",
-                ),
-            )
-        except ToolGatewayError as exc:
-            self._escalate(context, f"Diagnostic tool failed safely: {exc}")
-            return None
+            context.view.diagnostic_tool_calls_used += 1
+            try:
+                result, tool_call = await self.gateway.execute_with_record(
+                    tool_name,
+                    payload,
+                    ToolExecutionContext(
+                        ticket_id=context.view.ticket_id,
+                        agent_role=role,
+                        actor_id=f"{role.value}-agent",
+                    ),
+                )
+            except ToolTimeoutError:
+                if attempt < self.limits.max_diagnostic_attempts_per_tool:
+                    continue
+                self._escalate(
+                    context,
+                    f"Diagnostic tool timed out after {attempt} bounded attempts",
+                )
+                return None
+            except ToolGatewayError as exc:
+                self._escalate(context, f"Diagnostic tool failed safely: {exc}")
+                return None
+            break
 
         evidence = EvidenceRecord(
             ticket_id=context.view.ticket_id,

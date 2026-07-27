@@ -165,13 +165,12 @@ state-changing action. See [Runbook retrieval](RETRIEVAL.md).
 
 ### Model-provider boundary
 
-Model-specific SDK calls sit behind a provider interface that accepts a prompt
-and a response schema and returns validated structured data. This allows model
-comparison and replacement without coupling tool permissions or workflow
-state to one vendor.
-
-Prompts will be stored as versioned files. Agent runs and evaluation results
-record the provider, model, and prompt version used.
+The provider-neutral structured-generation boundary separates trusted
+instructions from explicitly untrusted incident input. It accepts a strict
+response schema, validates provider envelopes and JSON, applies an optional
+semantic policy, retries only explicit transient failures, and otherwise
+returns a typed safe-escalation result. Concrete vendor adapters and versioned
+prompt files remain future work.
 
 ### PostgreSQL
 
@@ -185,12 +184,18 @@ records. See [ADR 005](adr/005-use-postgresql.md) and
 
 ### Evaluation harness
 
-The planned harness will reset the simulator, inject ground-truth faults,
-submit synthetic tickets, run selected configurations, and record outcomes.
-It will measure behavior across classification, tool selection, diagnosis,
-remediation safety, verification, latency, and cost. Evaluation data remains
-separate from operational records while retaining run identifiers for
-reproducibility.
+The Phase 6 harness resets the simulator, injects one of five ground-truth
+faults, runs paired deterministic configurations, and records strict,
+provenance-bound outcomes for 100 cases per configuration. It measures
+classification, diagnostic selection, audited evidence support, proposals, and
+observed state calls. Remediation outcome, approval bypass, verification, model
+quality, and production latency remain explicitly unavailable in that
+diagnosis-only benchmark.
+
+Phase 7 keeps adversarial security results separate. Its approval suite makes
+actual state-changing gateway attempts, while its injection suite models
+untrusted instructions across all fault families and measures gateway/state
+containment. See [Security and reliability](SECURITY.md).
 
 ## Incident state machine
 

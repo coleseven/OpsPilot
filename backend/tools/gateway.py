@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import inspect
+import math
 import time
+from contextlib import suppress
 from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID
@@ -27,10 +30,12 @@ from .catalog import build_default_registry
 from .exceptions import (
     ApprovalRequiredError,
     ToolAuthorizationError,
+    ToolCancellationError,
     ToolExecutionError,
     ToolGatewayError,
     ToolInputValidationError,
     ToolOutputValidationError,
+    ToolTimeoutError,
 )
 from .registry import ToolRegistry, ToolSpec
 
@@ -45,6 +50,11 @@ class ToolBackend(Protocol):
     Production backends should expose a non-negative integer ``state_revision``.
     Backends without one use explicit revisionless compatibility mode: approvals
     remain valid only while the backend continues to report no revision.
+
+    The gateway deadline bounds awaited asynchronous work. Synchronous methods
+    and blocking work performed before returning an awaitable must provide their
+    own bounded adapter; the deterministic simulator's synchronous methods are
+    intentionally in-process and non-blocking.
     """
 
 
@@ -63,11 +73,20 @@ class ToolGateway:
         registry: ToolRegistry | None = None,
         approvals: ApprovalGate | None = None,
         audit_sink: AuditSink | None = None,
+        async_timeout_seconds: float = 5.0,
     ) -> None:
+        if (
+            isinstance(async_timeout_seconds, bool)
+            or not isinstance(async_timeout_seconds, int | float)
+            or not math.isfinite(async_timeout_seconds)
+            or async_timeout_seconds <= 0
+        ):
+            raise ValueError("async_timeout_seconds must be a finite positive number")
         self.backend = backend
         self.registry = registry or build_default_registry()
         self.approvals = approvals or ApprovalGate()
         self.audit_sink = audit_sink or InMemoryAuditSink()
+        self.async_timeout_seconds = float(async_timeout_seconds)
 
     def request_approval(
         self,
@@ -113,7 +132,7 @@ class ToolGateway:
         try:
             spec = self.registry.get(tool_name)
             request = self._validate_input(spec, payload)
-            request_payload = request.model_dump(mode="json")
+            request_payload = _safe_json_object(request)
             self._authorize_role(spec, context.agent_role)
             approval = self._authorize_approval(spec, request, context)
             raw_result = await self._invoke(spec, request)
@@ -122,8 +141,33 @@ class ToolGateway:
             except ValidationError as exc:
                 raise ToolOutputValidationError(
                     f"{tool_name} returned output that violates its contract",
-                    details={"validation_errors": exc.errors(include_url=False)},
+                    details={
+                        "validation_errors": exc.errors(
+                            include_url=False,
+                            include_input=False,
+                        )
+                    },
                 ) from exc
+        except asyncio.CancelledError:
+            cancelled = ToolCancellationError(
+                f"{tool_name} execution was cancelled",
+                details={
+                    "retryable": False,
+                    "state_reconciliation_required": bool(
+                        spec is not None and spec.state_changing and approval is not None
+                    ),
+                },
+            )
+            self._record_failure(
+                context=context,
+                tool_name=tool_name,
+                spec=spec,
+                request_payload=request_payload,
+                started=started,
+                approval=approval,
+                error=cancelled,
+            )
+            raise
         except ToolGatewayError as exc:
             record = self._record_failure(
                 context=context,
@@ -157,7 +201,7 @@ class ToolGateway:
             actor_id=context.actor_id,
             tool_name=tool_name,
             request_payload=request_payload,
-            response_payload=result.model_dump(mode="json"),
+            response_payload=_safe_json_object(result),
             duration_ms=_duration_ms(started),
             state_changing=spec.state_changing,
             risk_level=spec.risk_level,
@@ -176,7 +220,7 @@ class ToolGateway:
         except ValidationError as exc:
             raise ToolInputValidationError(
                 f"input for {spec.name} violates its contract",
-                details={"validation_errors": exc.errors(include_url=False)},
+                details={"validation_errors": exc.errors(include_url=False, include_input=False)},
             ) from exc
 
     @staticmethod
@@ -231,7 +275,28 @@ class ToolGateway:
             ) from exc
         value = method(**request.model_dump(mode="python"))
         if inspect.isawaitable(value):
-            return await value
+            task = asyncio.ensure_future(value)
+            try:
+                done, _ = await asyncio.wait(
+                    {task},
+                    timeout=self.async_timeout_seconds,
+                )
+            except asyncio.CancelledError:
+                task.cancel()
+                task.add_done_callback(_consume_detached_task)
+                raise
+            if not done:
+                task.cancel()
+                task.add_done_callback(_consume_detached_task)
+                raise ToolTimeoutError(
+                    f"{spec.name} exceeded its execution timeout",
+                    details={
+                        "retryable": not spec.state_changing,
+                        "timeout_seconds": self.async_timeout_seconds,
+                        "state_reconciliation_required": spec.state_changing,
+                    },
+                )
+            return await task
         return value
 
     def _record_failure(
@@ -246,7 +311,9 @@ class ToolGateway:
         error: ToolGatewayError,
     ) -> ToolCallRecord:
         outcome = (
-            ToolCallOutcome.INVALID
+            ToolCallOutcome.INDETERMINATE
+            if spec is not None and spec.state_changing and approval is not None
+            else ToolCallOutcome.INVALID
             if isinstance(error, (ToolInputValidationError, ToolOutputValidationError))
             else ToolCallOutcome.DENIED
             if isinstance(error, ToolAuthorizationError)
@@ -258,7 +325,11 @@ class ToolGateway:
             actor_id=context.actor_id,
             tool_name=tool_name,
             request_payload=request_payload,
-            response_payload={"error": error.code, "details": _safe_json(error.details)},
+            response_payload={
+                "error": error.code,
+                "details": _safe_json(error.details),
+                "state_reconciliation_required": outcome is ToolCallOutcome.INDETERMINATE,
+            },
             duration_ms=_duration_ms(started),
             state_changing=spec.state_changing if spec else False,
             risk_level=spec.risk_level if spec else RiskLevel.NONE,
@@ -279,9 +350,12 @@ def _duration_ms(started: float) -> int:
 
 def _safe_json(value: Any) -> Any:
     if isinstance(value, BaseModel):
-        return value.model_dump(mode="json")
+        return _safe_json(value.model_dump(mode="json"))
     if isinstance(value, dict):
-        return {str(key): _safe_json(item) for key, item in value.items()}
+        return {
+            str(key): "[REDACTED]" if _is_sensitive_key(str(key)) else _safe_json(item)
+            for key, item in value.items()
+        }
     if isinstance(value, (list, tuple, set, frozenset)):
         return [_safe_json(item) for item in value]
     if isinstance(value, (str, int, float, bool)) or value is None:
@@ -294,3 +368,19 @@ def _safe_json(value: Any) -> Any:
 def _safe_json_object(payload: BaseModel | dict[str, Any]) -> JsonObject:
     value = _safe_json(payload)
     return value if isinstance(value, dict) else {"value": value}
+
+
+def _is_sensitive_key(key: str) -> bool:
+    compact = "".join(character for character in key.lower() if character.isalnum())
+    return (
+        compact in {"accesskey", "apikey", "authorization", "password", "secret", "token"}
+        or compact.startswith("authorization")
+        or compact.endswith(("password", "secret", "token"))
+    )
+
+
+def _consume_detached_task(task: asyncio.Future[Any]) -> None:
+    """Retrieve a detached task outcome after cancellation without blocking."""
+
+    with suppress(asyncio.CancelledError, Exception):
+        task.exception()

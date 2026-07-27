@@ -42,6 +42,18 @@ class ToolExecutionError(ToolGatewayError):
     code = "tool_execution_failed"
 
 
+class ToolTimeoutError(ToolExecutionError):
+    """A bounded asynchronous tool invocation exceeded its deadline."""
+
+    code = "tool_timeout"
+
+
+class ToolCancellationError(ToolExecutionError):
+    """An invocation was externally cancelled before its outcome was known."""
+
+    code = "tool_cancelled"
+
+
 class ApprovalNotFoundError(InvalidApprovalError):
     code = "approval_not_found"
 

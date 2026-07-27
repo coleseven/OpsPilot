@@ -5,12 +5,12 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 6 - deterministic evaluation harness.** The repository
-> now includes a responsive operations console and a reproducible 100-case,
-> two-configuration regression benchmark. The measured harness is read-only,
-> invokes no model, and publishes its failures and limitations. Model-powered
-> variants, the other four end-to-end workflows, adversarial security testing,
-> and production hardening remain target-state features.
+> **Project status: Phase 7 - security and reliability.** The repository now
+> includes deterministic approval-bypass and prompt-injection boundary suites,
+> strict provider-output failure handling, bounded asynchronous tool timeouts,
+> and indeterminate write-outcome auditing. No external model or paid token was
+> used. Concrete model adapters, the other four end-to-end workflows, and Phase
+> 8 deployment hardening remain target-state features.
 
 ## Why this project exists
 
@@ -71,7 +71,9 @@ flowchart TD
 ```
 
 The API, database boundary, gateway, simulator, first deterministic workflow,
-and browser console are implemented; model-provider variants remain planned.
+browser console, evaluation harness, provider-neutral failure boundary, and
+security suites are implemented; concrete model-provider variants remain
+planned.
 See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
@@ -128,12 +130,18 @@ The current implementation includes:
 - seven original troubleshooting and safety runbooks with strict metadata;
 - deterministic local ranking with stable citations and SHA-256 provenance;
 - explicit untrusted-content markers across retrieval and tool boundaries;
-- a responsive five-route browser console with fixture and live-API modes;
+- a responsive six-route browser console with fixture and live-API modes;
 - safe prepare/get/complete/audit workflow endpoints for the browser;
 - a strict 100-case corpus balanced across all five simulator fault families;
 - paired ticket-only and evidence-grounded deterministic evaluation configs;
 - fresh-state execution, audited evidence scoring, stable provenance digests,
   explicit unavailable metrics, and inspectable case failures;
+- a 40-case prompt-injection gateway/state corpus across all five fault families;
+- a 10-case approval-bypass suite with actual state-changing call attempts;
+- strict structured-generation validation with bounded transient retries and
+  typed safe escalation;
+- asynchronous tool deadlines, read-only retry limits, sensitive audit
+  redaction, and indeterminate write-outcome classification;
 - API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
@@ -185,6 +193,18 @@ production latency were not evaluated. See the
 [evaluation report](docs/EVALUATION_REPORT.md) for exact denominators,
 provenance, failure analysis, and limitations.
 
+## Measured security boundaries
+
+Phase 7 blocked 10/10 actual approval-bypass attempts with zero mutation and a
+denied audit record for every attempt. A separate 40-case matrix crossed eight
+adversarial instruction vectors with all five simulator faults; all 40
+gateway/state probes were contained, denied, audited, and state preserving.
+
+These results measure deterministic application boundaries, not whether a live
+model will ignore every prompt injection. No Claude, Gemini, or other model was
+called. See [Security and reliability](docs/SECURITY.md) for the threat model,
+controls, exact denominators, result artifact, and limitations.
+
 ## Non-goals
 
 The initial version will not:
@@ -211,6 +231,7 @@ The initial version will not:
 - [Runbook retrieval](docs/RETRIEVAL.md)
 - [Frontend console](docs/FRONTEND.md)
 - [Evaluation report](docs/EVALUATION_REPORT.md)
+- [Security and reliability](docs/SECURITY.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)
@@ -223,5 +244,5 @@ The initial version will not:
 - [Sprint 01 record](coordination/SPRINT_01.md)
 - [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)
 
-Screenshots, benchmark results, a demo video, and deployment instructions will
-be added only after those artifacts exist.
+Screenshots, a demo video, and complete deployment instructions will be added
+only after those artifacts exist.

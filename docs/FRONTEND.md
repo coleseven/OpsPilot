@@ -10,7 +10,8 @@ The Phase 5 console is a React/TypeScript application in `frontend/`:
 | `/incidents/{id}` | Diagnosis, evidence, citation, exact approval, and completion |
 | `/simulator` | Exactly five deterministic fault families and privileged controls |
 | `/audit` | Session evidence, workflow transitions, and tool-call outcomes |
-| `/evaluation` | Planned evaluation contract with no invented results |
+| `/evaluation` | Measured Phase 6 deterministic evaluation and limitations |
+| `/security` | Measured Phase 7 boundary results, controls, and limitations |
 
 The design uses a warm, editorial mission-control presentation rather than
 generic dashboard chrome. Navigation, inputs, buttons, status messages, and
@@ -62,7 +63,7 @@ pnpm run lint
 pnpm run test
 ```
 
-`pnpm run test` performs a production build and server-renders all five routes.
+`pnpm run test` performs a production build and server-renders all six routes.
 The tests also verify that starter preview markers are absent, real simulator
 identifiers are used, mutation routes are wired, and browser credential storage
 APIs are not used.
@@ -72,5 +73,6 @@ APIs are not used.
 - Only the stale-DNS workflow has a connected end-to-end workflow API.
 - Hosted fixture mode cannot reach a developer's local Python API.
 - The audit view is session-scoped in the in-memory demo.
-- Evaluation results remain unmeasured and are labeled accordingly.
+- Security and evaluation pages report only deterministic measured results and
+  label unavailable model/production claims.
 - Browser screenshots and visual-regression baselines are not yet published.

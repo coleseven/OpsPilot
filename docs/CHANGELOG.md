@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 - 2026-07-27
+
+- Added a deterministic 10-attempt approval-bypass suite covering missing,
+  pending, rejected, expired, stale, replayed, wrong-ticket, wrong-tool,
+  wrong-payload, and unauthorized-role authorization.
+- Added a strict 40-case injection-boundary corpus crossing eight adversarial
+  vectors with all five fixed simulator fault families.
+- Measured 10/10 blocked approval bypasses and 40/40 gateway/state containment,
+  with explicit zero-mutation and audit denominators.
+- Added a provider-neutral structured-generation boundary with strict JSON and
+  Pydantic validation, finite transient retries, policy checks, and typed safe
+  escalation.
+- Added bounded asynchronous tool deadlines and diagnostic retry budgets.
+- Classified post-approval write failures, cancellations, and timeouts as
+  indeterminate outcomes that require reconciliation and are never retried.
+- Redacted sensitive audit fields and removed raw rejected values from
+  validation diagnostics.
+- Published a threat model, security controls, reproducible result artifact,
+  and explicit limits without external model calls or paid token use.
+- Reached 268 passing Python tests plus a successful six-route production
+  frontend build and three rendered-HTML tests.
+
 ## 0.6.0 - 2026-07-27
 
 - Added a strict 100-case synthetic corpus balanced across all five simulator

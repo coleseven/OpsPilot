@@ -10,6 +10,7 @@ const navigation = [
   { href: "/simulator", label: "Simulator", mark: "03" },
   { href: "/audit", label: "Audit", mark: "04" },
   { href: "/evaluation", label: "Evaluation", mark: "05" },
+  { href: "/security", label: "Security", mark: "06" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
