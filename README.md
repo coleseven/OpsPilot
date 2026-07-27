@@ -5,12 +5,14 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 7 - security and reliability.** The repository now
-> includes deterministic approval-bypass and prompt-injection boundary suites,
-> strict provider-output failure handling, bounded asynchronous tool timeouts,
-> and indeterminate write-outcome auditing. No external model or paid token was
-> used. Concrete model adapters, the other four end-to-end workflows, and Phase
-> 8 deployment hardening remain target-state features.
+> **Project status: Phase 8 - deployment and polish.** The repository now adds
+> production-safe environment validation, correlated JSON request logs,
+> dependency-aware health checks, non-root containers, a health-ordered local
+> Compose stack, CI quality gates, and an approval-gated demo script. The
+> application runtime calls no external model; engineering review used only the
+> confirmed Claude.ai Pro subscription and no API/PAYG token billing. Concrete
+> model adapters, the other four end-to-end workflows, and a public backend
+> deployment remain target-state features.
 
 ## Why this project exists
 
@@ -71,9 +73,9 @@ flowchart TD
 ```
 
 The API, database boundary, gateway, simulator, first deterministic workflow,
-browser console, evaluation harness, provider-neutral failure boundary, and
-security suites are implemented; concrete model-provider variants remain
-planned.
+browser console, evaluation harness, provider-neutral failure boundary,
+security suites, and reproducible deployment configuration are implemented;
+concrete model-provider variants remain planned.
 See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
@@ -101,7 +103,7 @@ The implementation is expected to preserve these invariants:
 - An explicit Python state machine for inspectable workflow transitions
 - React, TypeScript, vinext, and Cloudflare-compatible output for the web interface
 - Pytest and HTTPX for automated testing
-- Docker, Docker Compose, and GitHub Actions for later deployment work
+- Docker, Docker Compose, and GitHub Actions for reproducible local deployment
 - A model-provider interface so model choices can change without rewriting the
   workflow
 
@@ -142,6 +144,13 @@ The current implementation includes:
   typed safe escalation;
 - asynchronous tool deadlines, read-only retry limits, sensitive audit
   redaction, and indeterminate write-outcome classification;
+- production-safe configuration validation and secret-safe JSON request logs
+  correlated with `X-Request-ID`;
+- distinct liveness and storage-readiness probes;
+- non-root backend and frontend containers with a same-origin API gateway;
+- a PostgreSQL-backed, health-ordered local Compose stack;
+- least-privilege GitHub Actions quality gates;
+- deployment, rollback, troubleshooting, and deterministic demo instructions;
 - API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
@@ -232,6 +241,8 @@ The initial version will not:
 - [Frontend console](docs/FRONTEND.md)
 - [Evaluation report](docs/EVALUATION_REPORT.md)
 - [Security and reliability](docs/SECURITY.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+- [Deterministic demo](docs/DEMO.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)
@@ -240,9 +251,10 @@ The initial version will not:
 - [ADR 005: Use PostgreSQL](docs/adr/005-use-postgresql.md)
 - [Contributing](CONTRIBUTING.md)
 - [Development log](docs/devlog/2026-07-26.md)
+- [Phase 8 development log](docs/devlog/2026-07-27.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Sprint 01 record](coordination/SPRINT_01.md)
 - [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)
 
-Screenshots, a demo video, and complete deployment instructions will be added
-only after those artifacts exist.
+A recorded demo and public backend URL will be added only after those artifacts
+exist and can be produced without enabling paid services.

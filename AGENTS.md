@@ -62,5 +62,8 @@ paired read-only configurations, independent evidence scoring, and reproducible
 result artifacts. Phase 7 provides deterministic approval-bypass and
 prompt-injection boundary suites, provider-output failure handling, bounded
 asynchronous timeouts, retry limits, and indeterminate write-outcome auditing.
-Additional fault workflows, concrete model-provider adapters, and Phase 8
-deployment hardening remain future work unless explicitly assigned.
+Phase 8 adds production-safe configuration and request observability, distinct
+health semantics, non-root containers, a health-ordered local Compose stack,
+continuous-integration gates, and deployment/demo operations documentation.
+Additional fault workflows, concrete model-provider adapters, and public cloud
+deployment remain future work unless explicitly assigned.

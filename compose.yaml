@@ -1,0 +1,125 @@
+name: opspilot
+
+services:
+  db:
+    image: postgres:17.5-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+    volumes:
+      - opspilot-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      OPSPILOT_DATABASE_URL: ${OPSPILOT_DATABASE_URL:?Set OPSPILOT_DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      disable: true
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      OPSPILOT_ADMIN_TOKEN: ${OPSPILOT_ADMIN_TOKEN:-}
+      OPSPILOT_APPROVER_ACTOR_ID: ${OPSPILOT_APPROVER_ACTOR_ID:-}
+      OPSPILOT_APPROVER_LEVEL: ${OPSPILOT_APPROVER_LEVEL:-}
+      OPSPILOT_APPROVER_TOKEN: ${OPSPILOT_APPROVER_TOKEN:-}
+      OPSPILOT_DATABASE_URL: ${OPSPILOT_DATABASE_URL:?Set OPSPILOT_DATABASE_URL}
+      OPSPILOT_ENABLE_SIMULATOR_CONTROLS: ${OPSPILOT_ENABLE_SIMULATOR_CONTROLS:-false}
+      OPSPILOT_ENV: ${OPSPILOT_ENV:-production}
+      OPSPILOT_LOG_LEVEL: ${OPSPILOT_LOG_LEVEL:-INFO}
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${OPSPILOT_API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      OPSPILOT_API_UPSTREAM: http://api:8000
+      PORT: "3000"
+      VINEXT_PORT: "3001"
+    depends_on:
+      api:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "${OPSPILOT_FRONTEND_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  opspilot-postgres-data:

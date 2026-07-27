@@ -79,3 +79,8 @@ Validation returns `422`, missing tickets return `404`, uniqueness conflicts
 return `409`, disabled controls return `403`, invalid control credentials return
 `401`, invalid fault names return `400`, and unavailable storage readiness
 returns `503`. Secrets and raw database exception messages are not included.
+
+Every response includes `X-Request-ID`. A canonical UUID supplied in that
+request header is preserved; an invalid or missing value is replaced with a new
+UUID. Structured request logs use the same identifier and record only method,
+route template, status, and duration metadata.

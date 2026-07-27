@@ -15,6 +15,7 @@ from backend.api.deps import (
 from backend.api.repository import TicketRepository
 from backend.api.schemas import (
     FaultResponse,
+    HealthResponse,
     ResetResponse,
     SimulatorStateResponse,
     TicketCreate,
@@ -27,16 +28,16 @@ health_router = APIRouter(tags=["health"])
 api_router = APIRouter(prefix="/api", tags=["api"])
 
 
-@health_router.get("/health/live")
-def get_health_live() -> dict[str, str]:
+@health_router.get("/health/live", response_model=HealthResponse)
+def get_health_live() -> HealthResponse:
     """Liveness probe endpoint."""
-    return {"status": "live"}
+    return HealthResponse(status="live")
 
 
-@health_router.get("/health/ready")
+@health_router.get("/health/ready", response_model=HealthResponse)
 def get_health_ready(
     repo: Annotated[TicketRepository, Depends(get_ticket_repo)],
-) -> dict[str, str]:
+) -> HealthResponse:
     """Readiness probe endpoint that verifies the configured ticket store."""
     try:
         repo.health()
@@ -48,7 +49,7 @@ def get_health_ready(
                 "message": "Ticket storage is unavailable",
             },
         ) from exc
-    return {"status": "ready"}
+    return HealthResponse(status="ready")
 
 
 @api_router.post("/tickets", response_model=Ticket, status_code=status.HTTP_201_CREATED)

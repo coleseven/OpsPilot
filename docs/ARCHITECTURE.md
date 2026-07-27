@@ -8,8 +8,11 @@ gateway, role and approval policy, FastAPI boundary, SQLAlchemy persistence,
 Alembic migration, durable audit adapters, explicit state machine, first
 complete stale-DNS workflow, and deterministic citation-backed runbook
 retrieval. Phase 5 adds a browser operations console and a bounded workflow API
-surface. Model-provider workflow variants, evaluation harness, and production
-hardening remain target-state components.
+surface. Phases 6 and 7 add deterministic evaluation and adversarial security
+suites. Phase 8 adds production-safe configuration and observability, non-root
+containers, a health-ordered local stack, and continuous-integration gates.
+Concrete model-provider workflow variants and public cloud deployment remain
+target-state components.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -70,6 +73,10 @@ inspection endpoints, gates disabled-by-default simulator controls with a
 server-side admin token, and returns stable error responses. Configured database
 URLs select transaction-scoped SQLAlchemy ticket storage; otherwise local demos
 use deterministic memory storage.
+
+Phase 8 distinguishes process liveness from ticket-store readiness and emits
+bounded JSON request logs with UUID correlation IDs. Production settings
+require PostgreSQL and reject enabled simulator controls.
 
 Planned endpoint groups include tickets, approvals, evidence, tool calls, audit
 logs, simulator controls, and evaluations.
@@ -181,6 +188,19 @@ approval records, and gateway tool-call outcomes have durable adapters. Later
 phases add diagnosis, remediation, verification, evaluation, and prompt-version
 records. See [ADR 005](adr/005-use-postgresql.md) and
 [Database](DATABASE.md).
+
+### Deployment boundary
+
+The implemented container topology places a same-origin frontend gateway in
+front of the API, runs application containers as non-root users, and orders the
+local PostgreSQL, API, and frontend services by health. Configuration contains
+no real credentials and uses deterministic execution without a model key.
+GitHub Actions repeats the required Python and frontend gates.
+
+This is a reproducible local deployment target, not a production-readiness
+claim. TLS termination, a public backend, cloud database operations, secret
+management, and registry publication remain environment-owner responsibilities.
+See [Deployment and operations](DEPLOYMENT.md).
 
 ### Evaluation harness
 

@@ -1,8 +1,9 @@
 # OpsPilot frontend
 
-This vinext/React application is the Phase 5 browser console for OpsPilot. It
+This vinext/React application is the browser console for OpsPilot. It
 provides the command dashboard, incident evidence and approval boundary,
-simulator controls, session audit, and an evaluation-plan view.
+simulator controls, session audit, measured evaluation, and measured security
+boundary views.
 
 ## Run locally
 
@@ -34,7 +35,8 @@ server-renders all product routes.
 - Fixture mode never simulates a write.
 - Approval identity, authority, payload binding, and state revision remain
   enforced by the Python API and tool gateway.
-- Evaluation results are not displayed until they have been measured.
+- Evaluation and security claims are displayed only when backed by committed,
+  reproducible result artifacts.
 
 See [the frontend documentation](../docs/FRONTEND.md) for the full local-demo
 workflow and current limitations.

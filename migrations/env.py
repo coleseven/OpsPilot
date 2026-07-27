@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -11,7 +12,12 @@ from backend.database import Base
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
+
+runtime_database_url = os.getenv("OPSPILOT_DATABASE_URL")
+if runtime_database_url:
+    # ConfigParser treats percent signs in URL-encoded passwords as interpolation.
+    config.set_main_option("sqlalchemy.url", runtime_database_url.replace("%", "%%"))
 
 target_metadata = Base.metadata
 

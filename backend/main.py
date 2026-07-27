@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Mapping
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from time import perf_counter
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from backend.api import InMemoryTicketRepository, TicketRepository, api_router, health_router
 from backend.api.approval_router import approval_router
@@ -22,6 +24,13 @@ from backend.database import (
     create_engine_and_session_factory,
 )
 from backend.models.domain import Ticket
+from backend.observability import (
+    REQUEST_ID_HEADER,
+    configure_request_logger,
+    log_request,
+    resolve_request_id,
+    route_template,
+)
 from backend.tools import ApprovalGate, InMemoryAuditSink, ToolGateway
 from backend.workflow import StaleDnsWorkflow
 from simulator import Simulator
@@ -107,6 +116,7 @@ def create_app(
     approval_gate: ApprovalGate | None = None,
     approver_tokens: Mapping[str, ApproverIdentity | tuple[str, object] | Mapping[str, object]]
     | None = None,
+    request_logger: logging.Logger | None = None,
 ) -> FastAPI:
     """Factory function creating a configured FastAPI application.
 
@@ -116,12 +126,11 @@ def create_app(
     resolved_settings = settings or Settings.from_env()
     resolved_simulator = simulator or Simulator()
     database_engine = None
+    database_url = resolved_settings.database_connection_url()
 
     if ticket_repo is None:
-        if resolved_settings.database_url:
-            database_engine, session_factory = create_engine_and_session_factory(
-                resolved_settings.database_url
-            )
+        if database_url:
+            database_engine, session_factory = create_engine_and_session_factory(database_url)
             resolved_repo: TicketRepository = SQLAlchemyTicketService(session_factory)
         else:
             initial_tickets: list[Ticket] = []
@@ -140,6 +149,9 @@ def create_app(
     )
 
     app.state.settings = resolved_settings
+    app.state.request_logger = request_logger or configure_request_logger(
+        resolved_settings.log_level
+    )
     app.state.simulator = resolved_simulator
     app.state.ticket_repo = resolved_repo
     app.state.database_engine = database_engine
@@ -186,6 +198,29 @@ def create_app(
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     app.add_exception_handler(DuplicateTicketError, duplicate_ticket_exception_handler)
+
+    @app.middleware("http")
+    async def request_observability(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        request_id = resolve_request_id(request.headers.get(REQUEST_ID_HEADER))
+        started = perf_counter()
+        response_status = status.HTTP_500_INTERNAL_SERVER_ERROR
+        try:
+            response: Response = await call_next(request)
+            response_status = response.status_code
+            response.headers[REQUEST_ID_HEADER] = request_id
+            return response
+        finally:
+            log_request(
+                request.app.state.request_logger,
+                request_id=request_id,
+                method=request.method,
+                route=route_template(request.scope),
+                status_code=response_status,
+                duration_ms=max(0, round((perf_counter() - started) * 1000)),
+            )
 
     app.include_router(health_router)
     app.include_router(api_router)

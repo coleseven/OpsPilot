@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -38,6 +38,12 @@ class ErrorResponse(ContractModel):
     code: str
     message: str
     details: JsonObject | list[Any] | None = None
+
+
+class HealthResponse(ContractModel):
+    """Minimal health response with no dependency or configuration details."""
+
+    status: Literal["live", "ready"]
 
 
 class SimulatorStateResponse(ContractModel):

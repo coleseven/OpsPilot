@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0 - 2026-07-27
+
+- Added strict runtime environment and log-level settings, with PostgreSQL
+  required and simulator controls rejected in production.
+- Added secret-safe JSON request logs correlated through UUID `X-Request-ID`
+  response headers.
+- Separated process liveness from ticket-store readiness with strict response
+  contracts and failure tests.
+- Added non-root backend and frontend containers and a health-ordered local
+  Compose stack with PostgreSQL persistence and a same-origin API gateway.
+- Added least-privilege GitHub Actions gates for Python and frontend quality.
+- Added deployment, environment, health, logging, backup, rollback,
+  troubleshooting, and deterministic approval-gated demo instructions.
+- Preserved a deterministic application runtime with no external model calls;
+  engineering review used confirmed subscription access with no API/PAYG token
+  billing.
+- Reached 292 passing Python tests with 87.87% branch-aware coverage, plus a
+  successful six-route frontend build and three rendered-HTML tests.
+
 ## 0.7.0 - 2026-07-27
 
 - Added a deterministic 10-attempt approval-bypass suite covering missing,

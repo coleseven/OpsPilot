@@ -55,6 +55,17 @@ To exercise live mutation controls, explicitly configure the backend simulator
 and reviewer credentials described in [API](API.md). Do not place those
 credentials in frontend environment files.
 
+## Container deployment
+
+The production container runs a small same-origin gateway on port 3000. Exact
+`/api` paths are forwarded to the internal API service; all other requests go
+to the loopback-only vinext server. This keeps browser live mode functional
+without exposing an internal container hostname to the client. `/healthz` is
+reserved for the frontend container probe.
+
+See [Deployment and operations](DEPLOYMENT.md) for the complete health-ordered
+Compose stack.
+
 ## Validation
 
 ```powershell

@@ -4,21 +4,28 @@ from __future__ import annotations
 
 import os
 import secrets
-from typing import Self
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import ConfigDict, Field, SecretStr, field_validator, model_validator
 
 from backend.models.base import ContractModel
 from backend.models.enums import ApprovalLevel
+
+EnvironmentName = Literal["development", "test", "production"]
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
 
 class Settings(ContractModel):
     """Runtime settings for the OpsPilot application."""
 
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     app_name: str = "OpsPilot API"
-    version: str = "0.5.0"
-    database_url: str | None = Field(default=None, min_length=1)
-    admin_token: str | None = Field(default=None, min_length=16)
+    version: Literal["0.8.0"] = "0.8.0"
+    environment: EnvironmentName = "development"
+    log_level: LogLevel = "INFO"
+    database_url: SecretStr | None = Field(default=None, min_length=1)
+    admin_token: SecretStr | None = Field(default=None, min_length=16)
     enable_simulator_controls: bool = Field(default=False)
     approver_token: SecretStr | None = Field(default=None, min_length=16)
     approver_actor_id: str | None = Field(default=None, min_length=1)
@@ -35,10 +42,28 @@ class Settings(ContractModel):
     def _empty_optional_value_is_unset(cls, value: object) -> object:
         return None if value == "" else value
 
+    @field_validator("environment", mode="before")
+    @classmethod
+    def _normalize_environment(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _normalize_log_level(cls, value: object) -> object:
+        return value.strip().upper() if isinstance(value, str) else value
+
     @model_validator(mode="after")
     def _validate_controls(self) -> Self:
-        if not self.admin_token and self.enable_simulator_controls:
-            object.__setattr__(self, "enable_simulator_controls", False)
+        if self.enable_simulator_controls and self.admin_token is None:
+            raise ValueError("simulator controls require an admin token")
+        if self.environment == "production":
+            if self.database_url is None:
+                raise ValueError("production requires OPSPILOT_DATABASE_URL")
+            database_url = self.database_url.get_secret_value()
+            if not database_url.startswith("postgresql+psycopg://"):
+                raise ValueError("production requires a postgresql+psycopg database URL")
+            if self.enable_simulator_controls:
+                raise ValueError("simulator controls must be disabled in production")
         approver_values = (
             self.approver_token,
             self.approver_actor_id,
@@ -56,7 +81,12 @@ class Settings(ContractModel):
         """Perform a constant-time comparison of the provided token with the configured token."""
         if not self.admin_token or not provided_token:
             return False
-        return secrets.compare_digest(self.admin_token, provided_token)
+        return secrets.compare_digest(self.admin_token.get_secret_value(), provided_token)
+
+    def database_connection_url(self) -> str | None:
+        """Return the database URL only at the engine-construction boundary."""
+
+        return self.database_url.get_secret_value() if self.database_url is not None else None
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -69,9 +99,11 @@ class Settings(ContractModel):
                 raise ValueError("OPSPILOT_ENABLE_SIMULATOR_CONTROLS must be a boolean value")
             enable_controls = normalized in {"true", "1", "yes", "on"}
         else:
-            enable_controls = bool(admin_token)
+            enable_controls = False
 
         return cls(
+            environment=os.getenv("OPSPILOT_ENV", "development"),
+            log_level=os.getenv("OPSPILOT_LOG_LEVEL", "INFO"),
             database_url=os.getenv("OPSPILOT_DATABASE_URL"),
             admin_token=admin_token,
             enable_simulator_controls=enable_controls,
