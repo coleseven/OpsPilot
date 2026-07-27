@@ -206,3 +206,9 @@ Current container constraints are intentionally explicit: Python dependencies
 use bounded compatible ranges rather than a fully hash-locked transitive set,
 and the frontend gateway supports HTTP request proxying but not WebSocket
 upgrades. Neither path is required by the v1 deterministic application.
+
+The Phase 8 stack was locally verified with Docker 29.1.3 and Compose 2.40.3:
+both images built from source, a clean database migrated to `0001_initial`, all
+long-running services became healthy, the browser gateway proxied the API,
+hardening and log-redaction checks passed, and the named database volume
+survived a Compose down/up cycle.

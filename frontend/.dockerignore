@@ -1,6 +1,5 @@
 .git
 .gitignore
-.openai
 .vinext
 .wrangler
 dist

@@ -71,8 +71,10 @@ boundaries.
   migration service, Compose, CI, operator documentation, and demo script.
 - Verified: 292 Python tests, 87.87% branch-aware coverage, frontend
   lint/build/render, standalone emission, gateway smoke, demo read path, and
-  static Compose configuration.
+  static Compose configuration. Docker subsequently built both application
+  images, initialized PostgreSQL through the migration service, passed
+  health/proxy/hardening/log-redaction smoke checks, and preserved the named
+  volume across a down/up cycle.
 - Independently reviewed: Claude Code Sonnet reported no P0/P1 defect.
-- Externally blocked: container image builds (Docker daemon stopped), hosted CI
-  execution (no push in this session), and Sites publication (connector
-  unavailable).
+- Externally blocked: hosted CI execution (no Git remote/push in this session)
+  and Sites publication (connector unavailable).

@@ -18,6 +18,9 @@
   billing.
 - Reached 292 passing Python tests with 87.87% branch-aware coverage, plus a
   successful six-route frontend build and three rendered-HTML tests.
+- Built and smoke-tested the full four-service Docker stack, including clean
+  migration, same-origin proxying, non-root/read-only hardening, log redaction,
+  and named-volume persistence across restart.
 
 ## 0.7.0 - 2026-07-27
 

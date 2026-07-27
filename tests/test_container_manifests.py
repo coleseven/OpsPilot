@@ -15,6 +15,7 @@ def read(relative_path: str) -> str:
 
 def test_frontend_image_is_reproducible_and_non_root() -> None:
     dockerfile = read("frontend/Dockerfile")
+    dockerignore = read("frontend/.dockerignore")
 
     assert dockerfile.count("FROM node:22.14.0-bookworm-slim") == 2
     assert "pnpm install --frozen-lockfile" in dockerfile
@@ -22,6 +23,7 @@ def test_frontend_image_is_reproducible_and_non_root() -> None:
     assert "COPY --from=build --chown=node:node /app/dist/standalone/" in dockerfile
     assert "\nUSER node\n" in dockerfile
     assert 'CMD ["node", "container/server.mjs"]' in dockerfile
+    assert ".openai" not in dockerignore.splitlines()
 
 
 def test_frontend_gateway_keeps_api_requests_same_origin() -> None:
