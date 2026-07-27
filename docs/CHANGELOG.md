@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 - 2026-07-27
+
+- Added a strict 100-case synthetic corpus balanced across all five simulator
+  fault families and three ticket-language strata.
+- Added paired ticket-only and evidence-grounded deterministic configurations
+  with fresh simulator state for every case/configuration pair.
+- Routed all evaluation diagnostics through the audited read-only ToolGateway
+  adapter with a hard call budget and no generic execution method.
+- Added independent evidence scoring that verifies complete audited tools,
+  family-specific state predicates, and relevant runbook citations/digests.
+- Added strict result contracts, explicit metric denominators, stable input and
+  normalized-result digests, and inspectable failures.
+- Published the first closed synthetic regression result without model calls or
+  paid token usage; downstream remediation and approval metrics remain
+  explicitly unavailable.
+- Reached 216 passing Python tests after independent validity review.
+
 ## 0.5.0 — 2026-07-26
 
 - Added a responsive browser operations console with dashboard, incident,

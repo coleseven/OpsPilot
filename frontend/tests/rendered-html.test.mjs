@@ -33,7 +33,7 @@ test("server-renders all operations routes with honest safety language", async (
     ["/incidents/20000000-0000-4000-8000-000000000001", /human approval boundary/i],
     ["/simulator", /Privileged controls/],
     ["/audit", /Immutable sequence/],
-    ["/evaluation", /No performance metrics yet/],
+    ["/evaluation", /Closed synthetic regression results/],
   ];
   for (const [path, marker] of routes) {
     const response = await render(path);

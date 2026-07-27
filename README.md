@@ -5,12 +5,12 @@ support tickets against a deterministic simulator, propose constrained
 remediations, require human approval for every state-changing action, and
 independently verify the result.
 
-> **Project status: Phase 5 - browser operations console.** The repository now
-> includes a responsive dashboard, incident evidence and approval view,
-> simulator controls, audit trail, and honest evaluation placeholder. A safe
-> workflow API connects the console to the deterministic stale-DNS path.
-> Model-powered variants, the other four workflows, measured benchmarks, and
-> production hardening remain target-state features.
+> **Project status: Phase 6 - deterministic evaluation harness.** The repository
+> now includes a responsive operations console and a reproducible 100-case,
+> two-configuration regression benchmark. The measured harness is read-only,
+> invokes no model, and publishes its failures and limitations. Model-powered
+> variants, the other four end-to-end workflows, adversarial security testing,
+> and production hardening remain target-state features.
 
 ## Why this project exists
 
@@ -130,6 +130,10 @@ The current implementation includes:
 - explicit untrusted-content markers across retrieval and tool boundaries;
 - a responsive five-route browser console with fixture and live-API modes;
 - safe prepare/get/complete/audit workflow endpoints for the browser;
+- a strict 100-case corpus balanced across all five simulator fault families;
+- paired ticket-only and evidence-grounded deterministic evaluation configs;
+- fresh-state execution, audited evidence scoring, stable provenance digests,
+  explicit unavailable metrics, and inspectable case failures;
 - API, database, workflow, and gateway/simulator integration tests.
 
 The simulator CLIs are available now:
@@ -167,13 +171,19 @@ The simulator, retrieval grounding, deterministic diagnosis, approval gate,
 DNS repair, fresh verification, and complete ticket workflow for this scenario
 are implemented and tested.
 
-## Planned evaluation
+## Measured deterministic regression
 
-The evaluation phase will use approximately 100 synthetic, ground-truth cases
-and deterministic fault injection. Planned measures include category and
-root-cause accuracy, tool-selection precision and recall, unnecessary calls,
-unsafe-action and approval-bypass rates, false resolutions, latency, and model
-cost. No performance numbers will be published before they are measured.
+Phase 6 ran two read-only deterministic configurations over 100 synthetic
+ticket variants. Both classified 24/100 fault families correctly. The grounded
+configuration self-reported support on 24/100 cases, while the independent
+audited-evidence scorer verified 8/100. It made 24 remediation-tool proposals;
+16 lacked the complete evidence chain and are reported as unsubstantiated.
+
+No state-changing calls or state changes were observed. Approval bypass,
+remediation outcome, verification, false resolution, model performance, and
+production latency were not evaluated. See the
+[evaluation report](docs/EVALUATION_REPORT.md) for exact denominators,
+provenance, failure analysis, and limitations.
 
 ## Non-goals
 
@@ -200,6 +210,7 @@ The initial version will not:
 - [Workflow and roles](docs/WORKFLOW.md)
 - [Runbook retrieval](docs/RETRIEVAL.md)
 - [Frontend console](docs/FRONTEND.md)
+- [Evaluation report](docs/EVALUATION_REPORT.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)

@@ -57,6 +57,8 @@ Phase 0 foundation, Phase 1 deterministic simulator/tool gateway, Phase 2
 backend API/persistence, and the Phase 3 deterministic stale-DNS workflow are
 implemented. Phase 4 deterministic, citation-backed runbook retrieval is also
 implemented. Phase 5 provides the browser operations console and safe workflow
-API surface. Additional fault workflows, model-provider implementations,
-evaluation, and production hardening remain future work unless explicitly
-assigned.
+API surface. Phase 6 provides the deterministic 100-case evaluation harness,
+paired read-only configurations, independent evidence scoring, and reproducible
+result artifacts. Additional fault workflows, adversarial security testing,
+model-provider implementations, and production hardening remain future work
+unless explicitly assigned.

@@ -182,6 +182,15 @@ button:disabled { cursor: not-allowed; opacity: .42; }
 .planned-badge { color: var(--orange); border-color: #dca488; }
 .not-measured { margin-bottom: 25px; padding: 22px; color: #f2ebe2; background: var(--navy); border-left: 5px solid var(--orange); }
 .not-measured p { margin: 7px 0 0; color: #abb5b6; font-size: 12px; line-height: 1.5; }
+.evaluation-table { border: 1px solid var(--line); }
+.evaluation-table-head, .evaluation-table-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(2, minmax(120px, 1fr)); align-items: center; }
+.evaluation-table-head { color: #6f797a; background: #e7e2d8; font: 650 9px var(--font-geist-mono), monospace; letter-spacing: .09em; text-transform: uppercase; }
+.evaluation-table-head span, .evaluation-table-row > * { padding: 14px 16px; border-right: 1px solid var(--line); }
+.evaluation-table-head span:last-child, .evaluation-table-row > *:last-child { border-right: 0; }
+.evaluation-table-row { border-top: 1px solid var(--line); }
+.evaluation-table-row strong { font-size: 12px; }
+.evaluation-table-row span { color: var(--navy); font: 600 12px var(--font-geist-mono), monospace; }
+.digest-copy { overflow-wrap: anywhere; font: 10px/1.6 var(--font-geist-mono), monospace; }
 .rubric article { display: grid; grid-template-columns: 35px 1fr auto; gap: 15px; align-items: center; padding: 18px 5px; border-top: 1px solid var(--line); }
 .rubric article:last-child { border-bottom: 1px solid var(--line); }
 .rubric h3 { margin: 0; font-size: 13px; }
@@ -222,6 +231,9 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   .route-strip span { min-width: 90px; }
   .metric-row, .lower-grid, .eval-grid { grid-template-columns: 1fr; }
   .metric-row article { border-right: 0; border-bottom: 1px solid var(--line); }
+  .evaluation-table-head, .evaluation-table-row { grid-template-columns: 1fr; }
+  .evaluation-table-head span, .evaluation-table-row > * { border-right: 0; border-bottom: 1px solid var(--line); }
+  .evaluation-table-head span:last-child, .evaluation-table-row > *:last-child { border-bottom: 0; }
   .facts div { grid-template-columns: 110px 1fr; }
   .timeline li { grid-template-columns: 12px 1fr; }
   .event-time { grid-column: 2; }
