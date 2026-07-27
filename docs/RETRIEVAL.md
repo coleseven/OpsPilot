@@ -98,17 +98,28 @@ Calls still pass through the tool gateway. The gateway validates input and outpu
 
 ## Workflow grounding
 
-The implemented stale-DNS workflow uses retrieval as one bounded diagnostic
-call after reading authoritative asset data and resolving the hostname. It
-stores the cited result as an evidence record and escalates when the expected
-stale-DNS runbook is absent rather than accepting an irrelevant hit.
+All five deterministic workflows use retrieval as one bounded investigator
+call after collecting authoritative simulator diagnostics. Each requires its
+closed-policy runbook before creating an approval:
 
-Retrieval does not determine the root cause by itself. The workflow confirms stale DNS by comparing fresh simulator resolution with authoritative asset inventory. The remediation proposal cites the complete evidence set, then proceeds through the separate exact approval and gateway boundaries. Retrieved text cannot relax those checks.
+| Fault family | Required runbook |
+|---|---|
+| stale DNS | `RB-DNS-001` |
+| stopped SQL | `RB-SQL-001` |
+| disk exhaustion | `RB-DISK-001` |
+| high CPU | `RB-CPU-001` |
+| unreachable DNS | `RB-DNS-002` |
 
-Only the deterministic stale-DNS workflow currently consumes runbook evidence.
-It uses the real local index when the adapter is injected; otherwise the
-simulator supplies its smaller deterministic compatibility corpus. Grounding
-the other four fault workflows remains deferred.
+Retrieval never determines root cause by itself. The workflow independently
+checks asset identity, current tool results, and correlated simulator events.
+Disk and CPU additionally require matching mount or process metadata and
+numeric thresholds. An irrelevant or absent runbook escalates before approval.
+The remediation proposal cites the complete evidence set, then proceeds through
+the separate exact approval and gateway boundaries. Retrieved text cannot relax
+those checks.
+
+The workflows use the real local index when its adapter is injected; otherwise
+the simulator supplies its smaller deterministic compatibility corpus.
 
 ## Limitations
 
@@ -120,14 +131,15 @@ the other four fault workflows remains deferred.
 - Retrieval results are not stored in a dedicated retrieval database table.
 - There is no public retrieval API or corpus-management interface.
 - No retrieval quality, latency, or comparative benchmark metric is claimed here.
-- Current end-to-end workflow grounding covers stale DNS only.
+- End-to-end grounding is implemented only for the five fixed simulator
+  workflows; arbitrary incidents remain unsupported.
 
 ## Validation
 
 Run commands from the repository root. The focused retrieval and workflow checks are:
 
 ```text
-python -m pytest tests/test_retrieval_contracts.py tests/test_retrieval.py tests/test_retrieval_gateway.py tests/test_stale_dns_workflow.py
+python -m pytest tests/test_retrieval_contracts.py tests/test_retrieval.py tests/test_retrieval_gateway.py tests/test_stale_dns_workflow.py tests/test_multi_fault_workflow.py
 ```
 
 The repository quality gate is:

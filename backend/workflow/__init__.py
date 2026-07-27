@@ -12,7 +12,12 @@ from .errors import (
     WorkflowRunNotFoundError,
     WorkflowTransitionError,
 )
-from .orchestrator import StaleDnsWorkflow, WorkflowRun
+from .orchestrator import (
+    DeterministicWorkflowService,
+    StaleDnsWorkflow,
+    WorkflowApprovalRequest,
+    WorkflowRun,
+)
 from .state_machine import (
     TRANSITION_RULES,
     IncidentWorkflow,
@@ -25,6 +30,7 @@ from .state_machine import (
 
 __all__ = [
     "TRANSITION_RULES",
+    "DeterministicWorkflowService",
     "IllegalTransitionError",
     "IncidentWorkflow",
     "InvalidTransitionInputError",
@@ -37,6 +43,7 @@ __all__ = [
     "UnsupportedWorkflowError",
     "WorkflowActor",
     "WorkflowActorKind",
+    "WorkflowApprovalRequest",
     "WorkflowExecutionError",
     "WorkflowNotReadyError",
     "WorkflowRun",

@@ -20,7 +20,7 @@ simulator, inject a fault, approve an action, or run remediation.
 Open `http://localhost:3000` if the frontend is running, or use the API's
 interactive documentation at `http://localhost:8000/api/docs`.
 
-## Approval-gated stale-DNS walkthrough
+## Approval-gated workflow walkthrough
 
 This walkthrough changes only the in-memory simulator. Use long, local-only
 values and configure the API before starting it:
@@ -40,7 +40,7 @@ Keep the same environment values in the terminal that runs the demo:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1 -AllowStateChanges
 ```
 
-The script:
+The current PowerShell script demonstrates stale DNS:
 
 1. verifies both health endpoints;
 2. resets only the deterministic simulator;
@@ -67,6 +67,18 @@ server-side approval gate binds the exact proposal created during preparation.
 - The audit response includes evidence, state transitions, and tool attempts.
 - The evaluation and security pages distinguish measured deterministic results
   from unavailable model and production claims.
+
+The browser exposes equivalent local workflows for the other four fixed ticket
+IDs: stopped SQL, disk exhaustion, high CPU, and unreachable DNS. Select or
+inject the matching simulator fault, open its incident record, prepare
+diagnostics, and inspect the exact server-issued approval request. The disk
+action is capped at 10 GiB of simulator-designated temporary files; the CPU
+action names only the evidenced `intranet-worker`. Every family verifies fresh
+post-write state and escalates when the evidence is incomplete.
+
+These are deterministic simulator demonstrations, not live infrastructure
+operations or measured production outcomes. The Phase 6 evaluation remains a
+separate diagnosis-only artifact and does not measure these end-to-end paths.
 
 ## Reset and cleanup
 

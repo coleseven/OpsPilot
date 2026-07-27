@@ -25,10 +25,10 @@ served at `/api/openapi.json`.
 | `GET` | `/api/approvals/{approval_id}` | Retrieve an approval as an authenticated reviewer |
 | `POST` | `/api/approvals/{approval_id}/approve` | Approve using server-derived identity and level |
 | `POST` | `/api/approvals/{approval_id}/reject` | Reject using server-derived identity |
-| `POST` | `/api/workflows/stale-dns/{ticket_id}/prepare` | Run bounded read-only investigation and pause |
-| `GET` | `/api/workflows/stale-dns/{ticket_id}` | Read the current workflow view |
-| `POST` | `/api/workflows/stale-dns/{ticket_id}/complete` | Complete only after exact approval |
-| `GET` | `/api/workflows/stale-dns/{ticket_id}/audit` | Read evidence, transitions, and tool calls |
+| `POST` | `/api/workflows/{ticket_id}/prepare` | Run the ticket-selected bounded investigation and pause |
+| `GET` | `/api/workflows/{ticket_id}` | Read the current workflow view |
+| `POST` | `/api/workflows/{ticket_id}/complete` | Complete only after exact approval |
+| `GET` | `/api/workflows/{ticket_id}/audit` | Read evidence, transitions, and tool calls |
 
 The two state-changing simulator controls are test-environment controls, not
 remediation endpoints. They are disabled unless both
@@ -50,11 +50,41 @@ For a single local reviewer, configure all three values together:
 startup validation. The token is stored as a redacted secret in application
 settings and must contain at least 16 characters.
 
-Workflow command bodies must be exactly `{}`. Callers cannot provide an
-approval ID, tool name, or remediation payload through these endpoints. The
-in-memory demo shares one exact `ApprovalGate` between workflow execution and
-the authenticated approval routes. Database mode without an explicitly shared
-durable gate returns `503` rather than silently weakening approval durability.
+Workflow command bodies must be exactly `{}`. Callers cannot provide a fault
+family, approval ID, tool name, or remediation payload through these endpoints.
+The server selects one of exactly five closed policies from the trusted ticket
+category and affected-asset identity:
+
+| Fault family | Bounded remediation |
+|---|---|
+| `stale_dns_record` | `update_dns_record` |
+| `sql_service_stopped` | `restart_service` |
+| `disk_full` | `delete_temp_files` with a 10 GiB maximum |
+| `high_cpu` | `restart_process` for the evidenced process |
+| `dns_server_unreachable` | `restart_service` for DNS |
+
+Preparation returns `fault_family` and an `approval_request` containing the
+exact tool, payload, canonical payload digest, simulator revision, risk, and
+required reviewer level. The browser displays this server-issued request; it
+does not reconstruct a write payload from ticket text. Every workflow requires
+the relevant cited runbook plus coherent authoritative diagnostics before an
+approval is created.
+
+Completion accepts no caller-selected payload. The gateway consumes the
+single-use approval before dispatch, then the verifier collects new read-only
+evidence after the write. A stale revision, rejected or expired approval,
+incoherent result, failed write, or failed fresh verification escalates rather
+than resolving.
+
+The old `/api/workflows/stale-dns/{ticket_id}` forms remain hidden compatibility
+aliases for stale-DNS callers; new clients use the canonical ticket-scoped
+paths above.
+
+The in-memory demo shares one exact `ApprovalGate` between workflow execution
+and the authenticated approval routes. Database mode still returns `503` for
+workflow routes because a safely rehydratable, transactional durable workflow
+and approval unit of work is not implemented. This fail-closed limitation must
+not be bypassed with a process-local gate in database mode.
 
 ## Storage
 

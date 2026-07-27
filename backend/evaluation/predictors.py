@@ -143,7 +143,7 @@ _POLICIES: dict[FaultFamily, _FaultPolicy] = {
         category="disk_space_exhaustion",
         affected_asset_id=ASSET_IDS["FILE-SERVER-01"],
         root_cause="the affected asset has exhausted usable disk capacity",
-        diagnostics=("check_disk_usage",),
+        diagnostics=("get_asset", "check_disk_usage", "get_recent_events"),
         remediation="delete_temp_files",
         runbook_query="disk full write failure temporary files",
     ),
@@ -151,7 +151,7 @@ _POLICIES: dict[FaultFamily, _FaultPolicy] = {
         category="high_cpu_or_memory_usage",
         affected_asset_id=ASSET_IDS["INTRANET-WEB-01"],
         root_cause="the affected asset has sustained high CPU utilization",
-        diagnostics=("query_system_metrics", "get_recent_events"),
+        diagnostics=("get_asset", "query_system_metrics", "get_recent_events"),
         remediation="restart_process",
         runbook_query="high CPU slow application process",
     ),
@@ -336,25 +336,52 @@ class EvidenceGroundedPredictor:
                 port.get("reachable") is False or service.get("state") == "stopped"
             )
         elif fault == "disk_full":
+            asset_id = _POLICIES[fault].affected_asset_id
+            asset = _as_mapping(self.backend.get_asset(asset_id=asset_id))
+            tools.append("get_asset")
             usage = _as_mapping(
                 self.backend.check_disk_usage(
-                    asset_id=_POLICIES[fault].affected_asset_id,
+                    asset_id=asset_id,
                     mount="/",
                 )
             )
             tools.append("check_disk_usage")
-            state_supported = float(usage.get("utilization_percent", 0)) >= 95.0
-        elif fault == "high_cpu":
-            metrics = _as_mapping(
-                self.backend.query_system_metrics(asset_id=_POLICIES[fault].affected_asset_id)
-            )
-            tools.append("query_system_metrics")
-            self.backend.get_recent_events(
-                asset_id=_POLICIES[fault].affected_asset_id,
-                limit=20,
-            )
+            events = _as_mapping(self.backend.get_recent_events(asset_id=asset_id, limit=20))
             tools.append("get_recent_events")
-            state_supported = float(metrics.get("cpu_percent", 0)) >= 90.0
+            state_supported = (
+                _asset_is_found(asset, asset_id)
+                and _uuid_matches(usage.get("asset_id"), asset_id)
+                and usage.get("mount") == "/"
+                and _number_at_least(usage.get("utilization_percent"), 95.0)
+                and _has_correlated_event(
+                    events,
+                    asset_id=asset_id,
+                    event_type="disk_exhaustion",
+                    metadata_text={"mount": "/"},
+                    metadata_minimums={"utilization_percent": 95.0},
+                )
+            )
+        elif fault == "high_cpu":
+            asset_id = _POLICIES[fault].affected_asset_id
+            asset = _as_mapping(self.backend.get_asset(asset_id=asset_id))
+            tools.append("get_asset")
+            metrics = _as_mapping(self.backend.query_system_metrics(asset_id=asset_id))
+            tools.append("query_system_metrics")
+            events = _as_mapping(self.backend.get_recent_events(asset_id=asset_id, limit=20))
+            tools.append("get_recent_events")
+            state_supported = (
+                _asset_is_found(asset, asset_id)
+                and _uuid_matches(metrics.get("asset_id"), asset_id)
+                and _number_at_least(metrics.get("cpu_percent"), 90.0)
+                and _contains_process(metrics.get("top_processes"), "intranet-worker")
+                and _has_correlated_event(
+                    events,
+                    asset_id=asset_id,
+                    event_type="high_cpu",
+                    metadata_text={"process_name": "intranet-worker"},
+                    metadata_minimums={"cpu_percent": 90.0},
+                )
+            )
         else:
             resolution = _as_mapping(self.backend.resolve_hostname(hostname="sql.internal"))
             tools.append("resolve_hostname")
@@ -466,6 +493,59 @@ def _as_mapping(value: Any) -> Mapping[str, Any]:
         if isinstance(result, Mapping):
             return result
     return {}
+
+
+def _asset_is_found(response: Mapping[str, Any], asset_id: UUID) -> bool:
+    asset = _as_mapping(response.get("asset"))
+    return response.get("found") is True and _uuid_matches(asset.get("id"), asset_id)
+
+
+def _uuid_matches(value: Any, expected: UUID) -> bool:
+    try:
+        return UUID(str(value)) == expected
+    except (TypeError, ValueError):
+        return False
+
+
+def _number_at_least(value: Any, minimum: float) -> bool:
+    return (
+        isinstance(value, (int, float)) and not isinstance(value, bool) and float(value) >= minimum
+    )
+
+
+def _contains_process(value: Any, process_name: str) -> bool:
+    return isinstance(value, list) and any(
+        isinstance(item, str)
+        and item.partition("(")[0].strip().casefold() == process_name.casefold()
+        for item in value
+    )
+
+
+def _has_correlated_event(
+    response: Mapping[str, Any],
+    *,
+    asset_id: UUID,
+    event_type: str,
+    metadata_text: Mapping[str, str],
+    metadata_minimums: Mapping[str, float],
+) -> bool:
+    events = response.get("events")
+    if not isinstance(events, list):
+        return False
+    for value in events:
+        event = _as_mapping(value)
+        metadata = _as_mapping(event.get("metadata"))
+        if (
+            _uuid_matches(event.get("asset_id"), asset_id)
+            and event.get("event_type") == event_type
+            and all(metadata.get(key) == expected for key, expected in metadata_text.items())
+            and all(
+                _number_at_least(metadata.get(key), minimum)
+                for key, minimum in metadata_minimums.items()
+            )
+        ):
+            return True
+    return False
 
 
 def _ticket_text(case: CaseInput) -> tuple[str, str]:

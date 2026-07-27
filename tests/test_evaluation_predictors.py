@@ -262,6 +262,42 @@ def test_misleading_ticket_cannot_override_disproving_diagnostic_state() -> None
     assert prediction.terminal_recommendation == "escalate"
 
 
+def test_disk_predictor_rejects_event_for_a_different_mount() -> None:
+    simulator = Simulator()
+    simulator.inject_disk_full()
+    disk_events = simulator.events[ASSET_IDS["FILE-SERVER-01"]]
+    event = next(item for item in disk_events if item["event_type"] == "disk_exhaustion")
+    event["metadata"] = {**event["metadata"], "mount": "/data"}
+    predictor = EvidenceGroundedPredictor(
+        load_predictor_config(GROUNDED_CONFIG),
+        ReadOnlySpy(simulator),
+    )
+
+    prediction = predictor.predict(_case_for(simulator, "disk_full"))
+
+    assert prediction.evidence_sufficient is False
+    assert prediction.proposed_remediation_tool is None
+    assert prediction.terminal_recommendation == "escalate"
+
+
+def test_high_cpu_predictor_rejects_mismatched_process_evidence() -> None:
+    simulator = Simulator()
+    simulator.inject_high_cpu()
+    cpu_events = simulator.events[ASSET_IDS["INTRANET-WEB-01"]]
+    event = next(item for item in cpu_events if item["event_type"] == "high_cpu")
+    event["metadata"] = {**event["metadata"], "process_name": "nginx"}
+    predictor = EvidenceGroundedPredictor(
+        load_predictor_config(GROUNDED_CONFIG),
+        ReadOnlySpy(simulator),
+    )
+
+    prediction = predictor.predict(_case_for(simulator, "high_cpu"))
+
+    assert prediction.evidence_sufficient is False
+    assert prediction.proposed_remediation_tool is None
+    assert prediction.terminal_recommendation == "escalate"
+
+
 def test_unknown_ticket_escalates_without_inventing_a_fault() -> None:
     predictor = TicketOnlyPredictor(load_predictor_config(TICKET_CONFIG))
     case = Case(
@@ -328,7 +364,6 @@ def test_grounded_predictor_source_excludes_oracle_and_mutation_channels() -> No
     assert ".active_fault" not in source
     assert ".tickets" not in source
     assert "TICKET_IDS" not in source
-    assert "event_type" not in source
     assert "expected_" not in source
     assert ".restart_service(" not in source
     assert ".update_dns_record(" not in source

@@ -6,10 +6,10 @@ The Phase 5 console is a React/TypeScript application in `frontend/`:
 
 | Route | Purpose |
 |---|---|
-| `/` | Active-incident command view and simulator summary |
-| `/incidents/{id}` | Diagnosis, evidence, citation, exact approval, and completion |
+| `/` | Five-incident command queue and simulator summary |
+| `/incidents/{id}` | Ticket-aware diagnosis, evidence, citation, exact approval, and completion |
 | `/simulator` | Exactly five deterministic fault families and privileged controls |
-| `/audit` | Session evidence, workflow transitions, and tool-call outcomes |
+| `/audit` | Ticket-selectable evidence, workflow transitions, and tool-call outcomes |
 | `/evaluation` | Measured Phase 6 deterministic evaluation and limitations |
 | `/security` | Measured Phase 7 boundary results, controls, and limitations |
 
@@ -22,8 +22,9 @@ use.
 
 Every read first attempts the relative `/api` boundary. During local
 development, the vinext server proxies that path to
-`http://127.0.0.1:8000`. If the API is unavailable, the console visibly uses a
-deterministic fixture matching the stale-DNS simulator case.
+`http://127.0.0.1:8000`. If the API is unavailable, the console visibly uses
+one of five ticket-keyed deterministic fixtures covering stale DNS, stopped
+SQL, disk exhaustion, high CPU, and unreachable DNS.
 
 Fixture mode is read-only. It disables approval, fault injection, and reset
 instead of pretending a mutation occurred. Live mode enables a control only
@@ -31,9 +32,26 @@ after the required credential is entered deliberately. Credentials remain in
 component memory, are never placed in browser storage, and are cleared after a
 request.
 
+The incident and audit views use canonical ticket-scoped workflow paths:
+
+```text
+/api/workflows/{ticket_id}
+/api/workflows/{ticket_id}/prepare
+/api/workflows/{ticket_id}/complete
+/api/workflows/{ticket_id}/audit
+```
+
 Approval and completion are separate server calls. The approval route
-authenticates the human and binds the exact action. The complete route can only
-consume that server-side approval through the tool gateway.
+authenticates the human and binds the exact action. Approval controls stay
+locked unless a live response includes both the server-issued tool name and a
+non-empty exact request payload. A remediation-plan sentence is displayed only
+as a preview and never substitutes for the payload. If the approval or
+rejection request fails, the browser does not call completion.
+
+API `404` and `409` responses are shown as connected server outcomes. They are
+not treated as proof that the API is offline and do not silently activate
+fixture behavior. Only transport unavailability selects the read-only fixture
+path.
 
 ## Local development
 
@@ -74,16 +92,18 @@ pnpm run lint
 pnpm run test
 ```
 
-`pnpm run test` performs a production build and server-renders all six routes.
-The tests also verify that starter preview markers are absent, real simulator
-identifiers are used, mutation routes are wired, and browser credential storage
-APIs are not used.
+`pnpm run test` performs a production build and server-renders the operations
+routes, including all five deterministic incident identifiers. The tests also
+verify canonical workflow paths, server-issued approval rendering, disabled
+fixture mutations, absence of stale-DNS-specific write controls, and no browser
+credential storage.
 
 ## Current limitations
 
-- Only the stale-DNS workflow has a connected end-to-end workflow API.
 - Hosted fixture mode cannot reach a developer's local Python API.
 - The audit view is session-scoped in the in-memory demo.
+- Database-backed workflow mode remains deliberately unavailable with `503`;
+  the Compose frontend can inspect the API but cannot run durable workflows.
 - Security and evaluation pages report only deterministic measured results and
   label unavailable model/production claims.
 - Browser screenshots and visual-regression baselines are not yet published.

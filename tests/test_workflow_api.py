@@ -5,16 +5,59 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import UUID, uuid4
 
+import pytest
+
 from backend.api.approval_schemas import ApproverIdentity
 from backend.config import Settings
 from backend.main import create_app
 from backend.models import ApprovalLevel, ApprovalStatus, TicketStatus
 from backend.tools import ApprovalGate
 from simulator import Simulator
+from simulator.core import TICKET_IDS
 from tests.api_client import ApiClient
 
 ADMIN_TOKEN = "workflow-admin-token-1234"
 STALE_DNS_TICKET_ID = UUID("20000000-0000-4000-8000-000000000001")
+
+FAMILY_API_CASES = (
+    (
+        "stale_dns_record",
+        "update_dns_record",
+        {"hostname": "sql.internal", "new_ip": "10.20.0.10"},
+    ),
+    (
+        "sql_service_stopped",
+        "restart_service",
+        {
+            "asset_id": "10000000-0000-4000-8000-000000000005",
+            "service_name": "mssqlserver",
+        },
+    ),
+    (
+        "disk_full",
+        "delete_temp_files",
+        {
+            "asset_id": "10000000-0000-4000-8000-000000000004",
+            "max_bytes": 10 * 1024**3,
+        },
+    ),
+    (
+        "high_cpu",
+        "restart_process",
+        {
+            "asset_id": "10000000-0000-4000-8000-000000000007",
+            "process_name": "intranet-worker",
+        },
+    ),
+    (
+        "dns_server_unreachable",
+        "restart_service",
+        {
+            "asset_id": "10000000-0000-4000-8000-000000000006",
+            "service_name": "dns",
+        },
+    ),
+)
 
 
 def make_client() -> tuple[ApiClient, Simulator, ApprovalGate]:
@@ -193,3 +236,86 @@ def test_database_mode_without_shared_durable_gate_fails_closed(tmp_path: Path) 
         assert response.json()["code"] == "workflow_unavailable"
     finally:
         app.state.database_engine.dispose()
+
+
+@pytest.mark.parametrize(("family", "tool_name", "expected_payload"), FAMILY_API_CASES)
+def test_ticket_scoped_api_completes_each_exact_family_workflow(
+    family: str,
+    tool_name: str,
+    expected_payload: dict[str, object],
+) -> None:
+    simulator = Simulator()
+    simulator.inject_fault(family)
+    revision_after_fault = simulator.state_revision
+    gate = ApprovalGate()
+    app = create_app(
+        settings=Settings(),
+        simulator=simulator,
+        approval_gate=gate,
+        approver_tokens={
+            ADMIN_TOKEN: ApproverIdentity(
+                actor_id="admin@example.test",
+                approval_level=ApprovalLevel.ADMIN,
+            )
+        },
+    )
+    client = ApiClient(app)
+    ticket_id = TICKET_IDS[family]
+
+    prepared_response = client.post(f"/api/workflows/{ticket_id}/prepare", json={})
+    assert prepared_response.status_code == 200
+    prepared = prepared_response.json()
+    assert prepared["fault_family"] == family
+    assert prepared["status"] == TicketStatus.AWAITING_APPROVAL
+    assert prepared["approval_request"]["tool_name"] == tool_name
+    assert prepared["approval_request"]["payload"] == expected_payload
+    assert prepared["approval_request"]["state_revision"] == revision_after_fault
+    assert simulator.state_revision == revision_after_fault
+
+    approval_id = UUID(prepared["approval_id"])
+    approved = client.post(
+        f"/api/approvals/{approval_id}/approve",
+        headers=auth(),
+        json={},
+    )
+    completed = client.post(f"/api/workflows/{ticket_id}/complete", json={})
+    audit = client.get(f"/api/workflows/{ticket_id}/audit")
+
+    assert approved.status_code == 200
+    assert completed.status_code == 200
+    completed_body = completed.json()
+    assert completed_body["status"] == TicketStatus.RESOLVED
+    assert completed_body["verification"]["success"] is True
+    assert simulator.state_revision == revision_after_fault + 1
+    assert gate.get(approval_id).status is ApprovalStatus.CONSUMED
+
+    audit_body = audit.json()
+    mutations = [record for record in audit_body["tool_calls"] if record["state_changing"]]
+    assert len(mutations) == 1
+    assert mutations[0]["tool_name"] == tool_name
+    assert mutations[0]["request_payload"] == expected_payload
+    verification_ids = set(completed_body["verification"]["evidence_ids"])
+    verification_revisions = {
+        record["simulator_revision"]
+        for record in audit_body["evidence"]
+        if record["id"] in verification_ids
+    }
+    assert verification_revisions == {simulator.state_revision}
+
+
+def test_legacy_stale_dns_alias_rejects_another_family_ticket() -> None:
+    simulator = Simulator()
+    simulator.inject_fault("sql_service_stopped")
+    revision_after_fault = simulator.state_revision
+    app = create_app(settings=Settings(), simulator=simulator, approval_gate=ApprovalGate())
+    ticket_id = TICKET_IDS["sql_service_stopped"]
+
+    response = ApiClient(app).post(
+        f"/api/workflows/stale-dns/{ticket_id}/prepare",
+        json={},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "workflow_conflict"
+    assert response.json()["message"] == "legacy stale-DNS route only accepts stale-DNS tickets"
+    assert simulator.state_revision == revision_after_fault

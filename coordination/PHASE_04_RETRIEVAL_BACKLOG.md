@@ -31,3 +31,11 @@ Add traceable local runbook evidence to the existing deterministic workflow with
 ## Exit status
 
 The deterministic local retrieval foundation and stale-DNS integration are implemented. Retrieval metrics, semantic services, the remaining four fault workflows, frontend exposure, and production-scale corpus operations remain future work. No external model or retrieval service is required for the completed scope.
+
+## Later status
+
+Phase 9 integrated the existing local retrieval boundary into the remaining
+four deterministic workflows and exposed all five through the browser. Semantic
+retrieval services, production-scale corpus operations, and new retrieval
+quality metrics remain deferred; the Phase 4 completion statement above is
+retained as its historical exit status.

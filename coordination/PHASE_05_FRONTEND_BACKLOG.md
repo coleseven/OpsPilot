@@ -15,7 +15,6 @@
 
 ## Deferred items
 
-- Connected workflows for the other four fault families.
 - Measured evaluation results and the evaluation API.
 - Durable workflow/audit service composition for database-backed UI mode.
 - Browser-driven visual regression and interaction testing.
@@ -27,3 +26,8 @@
 The stale-DNS workflow can be demonstrated through the browser when connected
 to the local API. Hosted fixture mode remains safe and read-only. No performance
 or model-quality metric is claimed.
+
+Phase 9 subsequently connected all five deterministic in-memory workflows and
+made the incident and audit views ticket-aware. Database-backed workflow
+composition, visual regression, production identity, and public demonstration
+remain deferred.

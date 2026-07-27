@@ -10,6 +10,7 @@ export type Ticket = {
   title: string;
   description: string;
   requester: string;
+  affected_asset_id?: string | null;
   status: string;
   severity: string | null;
   category: string | null;
@@ -34,12 +35,29 @@ export type Evidence = {
   digest?: string;
 };
 
+export type WorkflowApprovalRequest = {
+  tool_name: string;
+  request_payload?: Record<string, unknown>;
+  payload?: Record<string, unknown>;
+  payload_digest?: string;
+  state_revision?: number;
+  risk_level?: string;
+  required_level?: string;
+};
+
 export type WorkflowRun = {
   ticket_id: string;
+  fault_family?: FaultFamily;
   status: string;
   revision: number;
   approval_id: string | null;
-  diagnosis: { root_cause: string; confidence: number; evidence_ids: string[] } | null;
+  approval_request?: WorkflowApprovalRequest | null;
+  diagnosis: {
+    root_cause: string;
+    confidence: number;
+    evidence_ids: string[];
+    alternatives_considered?: string[];
+  } | null;
   remediation_plan: {
     action: string;
     tool_name: string;
@@ -80,19 +98,175 @@ export type WorkflowAudit = {
   }>;
 };
 
-export const ACTIVE_TICKET_ID = "20000000-0000-4000-8000-000000000001";
-
-export const fixtureTicket: Ticket = {
-  id: ACTIVE_TICKET_ID,
-  title: "Accounting application cannot connect",
-  description:
-    "ACCOUNTING-PC-03 cannot connect to sql.internal, but public internet works.",
-  requester: "OpsPilot Demo",
-  status: "awaiting_approval",
-  severity: "high",
-  category: "dns_failure",
-  created_at: "2026-07-26T12:00:00Z",
+export type FixtureIncident = {
+  faultFamily: FaultFamily;
+  name: string;
+  ticket: Ticket;
+  diagnosis: string;
+  narrative: string;
+  alternative: string;
+  runbookTitle: string;
+  runbookCitation: string;
 };
+
+const TICKET_PREFIX = "20000000-0000-4000-8000-";
+
+export const fixtureIncidents: FixtureIncident[] = [
+  {
+    faultFamily: "stale_dns_record",
+    name: "Stale DNS",
+    ticket: {
+      id: `${TICKET_PREFIX}000000000001`,
+      title: "Accounting application cannot connect",
+      description:
+        "ACCOUNTING-PC-03 cannot connect to sql.internal, but public internet works.",
+      requester: "OpsPilot Demo",
+      affected_asset_id: "10000000-0000-4000-8000-000000000003",
+      status: "new",
+      severity: "high",
+      category: "dns_failure",
+      created_at: "2026-07-26T12:00:00Z",
+    },
+    diagnosis: "Stale DNS record",
+    narrative:
+      "Fixture preview: authoritative inventory and current name resolution disagree.",
+    alternative: "DNS service outage",
+    runbookTitle: "Repair a stale internal DNS record",
+    runbookCitation: "runbook://RB-DNS-001/builtin-summary#L1-L1",
+  },
+  {
+    faultFamily: "sql_service_stopped",
+    name: "Stopped SQL",
+    ticket: {
+      id: `${TICKET_PREFIX}000000000002`,
+      title: "Accounting database connection failed",
+      description:
+        "The SQL hostname resolves correctly, but application connections time out.",
+      requester: "OpsPilot Demo",
+      affected_asset_id: "10000000-0000-4000-8000-000000000005",
+      status: "new",
+      severity: "high",
+      category: "database_connection_failure",
+      created_at: "2026-07-26T12:00:00Z",
+    },
+    diagnosis: "Stopped SQL service",
+    narrative:
+      "Fixture preview: DNS remains healthy while the database service and port are unavailable.",
+    alternative: "Stale DNS record",
+    runbookTitle: "Restore a stopped SQL service",
+    runbookCitation: "runbook://RB-SQL-001/builtin-summary#L1-L1",
+  },
+  {
+    faultFamily: "disk_full",
+    name: "Disk exhaustion",
+    ticket: {
+      id: `${TICKET_PREFIX}000000000003`,
+      title: "File server writes are failing",
+      description: "Users report failures saving files to FILE-SERVER-01.",
+      requester: "OpsPilot Demo",
+      affected_asset_id: "10000000-0000-4000-8000-000000000004",
+      status: "new",
+      severity: "high",
+      category: "disk_space_exhaustion",
+      created_at: "2026-07-26T12:00:00Z",
+    },
+    diagnosis: "Disk capacity exhausted",
+    narrative:
+      "Fixture preview: the affected volume has no safe headroom for application writes.",
+    alternative: "Storage service outage",
+    runbookTitle: "Reclaim approved temporary disk space",
+    runbookCitation: "runbook://RB-DISK-001/builtin-summary#L1-L1",
+  },
+  {
+    faultFamily: "high_cpu",
+    name: "High CPU",
+    ticket: {
+      id: `${TICKET_PREFIX}000000000004`,
+      title: "Intranet is very slow",
+      description: "INTRANET-WEB-01 has sustained slow response times.",
+      requester: "OpsPilot Demo",
+      affected_asset_id: "10000000-0000-4000-8000-000000000007",
+      status: "new",
+      severity: "high",
+      category: "high_cpu_or_memory_usage",
+      created_at: "2026-07-26T12:00:00Z",
+    },
+    diagnosis: "Sustained processor saturation",
+    narrative:
+      "Fixture preview: current metrics and recent events identify a bounded process-level fault.",
+    alternative: "Memory pressure",
+    runbookTitle: "Recover from a runaway application process",
+    runbookCitation: "runbook://RB-CPU-001/builtin-summary#L1-L1",
+  },
+  {
+    faultFamily: "dns_server_unreachable",
+    name: "DNS unreachable",
+    ticket: {
+      id: `${TICKET_PREFIX}000000000005`,
+      title: "Internal names do not resolve",
+      description:
+        "Multiple users cannot resolve internal services while internet access remains.",
+      requester: "OpsPilot Demo",
+      affected_asset_id: "10000000-0000-4000-8000-000000000006",
+      status: "new",
+      severity: "high",
+      category: "dns_failure",
+      created_at: "2026-07-26T12:00:00Z",
+    },
+    diagnosis: "Internal DNS service unreachable",
+    narrative:
+      "Fixture preview: name resolution, service state, and port reachability all indicate resolver failure.",
+    alternative: "Single stale DNS record",
+    runbookTitle: "Restore the internal DNS service",
+    runbookCitation: "runbook://RB-DNS-002/builtin-summary#L1-L1",
+  },
+];
+
+export const fixtureTickets = fixtureIncidents.map((incident) => incident.ticket);
+export const fixtureTicket = fixtureTickets[0];
+export const ACTIVE_TICKET_ID = fixtureTicket.id;
+
+export const faultTicketIds = Object.fromEntries(
+  fixtureIncidents.map((incident) => [
+    incident.faultFamily,
+    incident.ticket.id,
+  ]),
+) as Record<FaultFamily, string>;
+
+export function fixtureIncidentForTicket(
+  ticketId: string,
+): FixtureIncident | undefined {
+  return fixtureIncidents.find((incident) => incident.ticket.id === ticketId);
+}
+
+export function fixtureEvidence(incident: FixtureIncident): Evidence[] {
+  return [
+    {
+      id: `${incident.ticket.id.slice(-4)}-OBS-01`,
+      time: "12:43:18",
+      kind: "observation",
+      title: "Bounded diagnostics planned",
+      detail: incident.narrative,
+    },
+    {
+      id: `${incident.ticket.id.slice(-4)}-RB-01`,
+      time: "12:43:19",
+      kind: "retrieval",
+      title: incident.runbookTitle,
+      detail:
+        "Read-only fixture citation. Live evidence is shown only after the API runs the workflow.",
+      citation: incident.runbookCitation,
+    },
+    {
+      id: `${incident.ticket.id.slice(-4)}-SAFE-01`,
+      time: "12:43:20",
+      kind: "decision",
+      title: "Human boundary retained",
+      detail:
+        "Fixture mode cannot request, approve, reject, or execute a remediation.",
+    },
+  ];
+}
 
 export const fixtureState: SimulatorState = {
   active_fault: "stale_dns_record",
@@ -102,29 +276,89 @@ export const fixtureState: SimulatorState = {
   event_count: 8,
 };
 
-export const evidence: Evidence[] = [
-  { id: "EV-014", time: "12:43:18", kind: "observation", title: "Asset registry checked", detail: "sql.internal is expected to resolve to 10.20.0.10." },
-  { id: "EV-015", time: "12:43:19", kind: "tool", title: "DNS resolution observed", detail: "sql.internal currently resolves to stale address 10.20.0.110." },
-  { id: "EV-016", time: "12:43:20", kind: "retrieval", title: "Stale DNS runbook retrieved", detail: "Matched the deterministic validation and rollback procedure.", citation: "runbook://RB-DNS-001/chk-b5e823b5be63023ae22d#L11-L16", digest: "91d206218f2348789f4c6aace213825d24d7e584744707d07d6b4aebee81b9c3" },
-  { id: "EV-017", time: "12:43:21", kind: "decision", title: "Change approval requested", detail: "update_dns_record is paused until an authorized human approves this exact payload." },
+export const faultFamilies: Array<{
+  id: FaultFamily;
+  name: string;
+  description: string;
+}> = [
+  {
+    id: "stale_dns_record",
+    name: "Stale DNS",
+    description: "Record points to the wrong address.",
+  },
+  {
+    id: "sql_service_stopped",
+    name: "Stopped SQL",
+    description: "Database service is not running.",
+  },
+  {
+    id: "disk_full",
+    name: "Disk exhaustion",
+    description: "Critical volume has no safe headroom.",
+  },
+  {
+    id: "high_cpu",
+    name: "High CPU",
+    description: "Sustained processor saturation.",
+  },
+  {
+    id: "dns_server_unreachable",
+    name: "DNS unreachable",
+    description: "Resolver service cannot be reached.",
+  },
 ];
 
-export const faultFamilies: Array<{ id: FaultFamily; name: string; description: string }> = [
-  { id: "stale_dns_record", name: "Stale DNS", description: "Record points to the wrong address." },
-  { id: "sql_service_stopped", name: "Stopped SQL", description: "Database service is not running." },
-  { id: "disk_full", name: "Disk exhaustion", description: "Critical volume has no safe headroom." },
-  { id: "high_cpu", name: "High CPU", description: "Sustained processor saturation." },
-  { id: "dns_server_unreachable", name: "DNS unreachable", description: "Resolver service cannot be reached." },
-];
+export class ApiResponseError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiResponseError";
+  }
+}
 
-export async function readJson<T>(path: string, fallback: T, signal?: AbortSignal): Promise<{ data: T; source: "live" | "fixture"; error?: string }> {
+async function errorMessage(response: Response): Promise<string> {
+  const detail = (await response.json().catch(() => null)) as {
+    message?: string;
+    detail?: { message?: string };
+  } | null;
+  return (
+    detail?.message ??
+    detail?.detail?.message ??
+    `API returned ${response.status}`
+  );
+}
+
+export async function getJson<T>(
+  path: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await fetch(path, {
+    signal,
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new ApiResponseError(await errorMessage(response), response.status);
+  }
+  return response.json() as Promise<T>;
+}
+
+export async function readJson<T>(
+  path: string,
+  fallback: T,
+  signal?: AbortSignal,
+): Promise<{ data: T; source: "live" | "fixture"; error?: string }> {
   try {
-    const response = await fetch(path, { signal, headers: { Accept: "application/json" }, cache: "no-store" });
-    if (!response.ok) throw new Error(`API returned ${response.status}`);
-    return { data: (await response.json()) as T, source: "live" };
+    return { data: await getJson<T>(path, signal), source: "live" };
   } catch (error) {
     if (signal?.aborted) throw error;
-    return { data: fallback, source: "fixture", error: error instanceof Error ? error.message : "API unavailable" };
+    return {
+      data: fallback,
+      source: "fixture",
+      error: error instanceof Error ? error.message : "API unavailable",
+    };
   }
 }
 
@@ -144,13 +378,7 @@ export async function sendJson<T>(
     body: "{}",
   });
   if (!response.ok) {
-    const detail = await response.json().catch(() => null) as {
-      message?: string;
-      detail?: { message?: string };
-    } | null;
-    throw new Error(
-      detail?.message ?? detail?.detail?.message ?? `API returned ${response.status}`,
-    );
+    throw new ApiResponseError(await errorMessage(response), response.status);
   }
   return response.json() as Promise<T>;
 }

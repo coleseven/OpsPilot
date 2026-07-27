@@ -21,6 +21,16 @@ class IncidentCategory(StrEnum):
     HIGH_RESOURCE_USAGE = "high_cpu_or_memory_usage"
 
 
+class FaultFamily(StrEnum):
+    """The complete, closed v1 deterministic fault catalog."""
+
+    STALE_DNS_RECORD = "stale_dns_record"
+    SQL_SERVICE_STOPPED = "sql_service_stopped"
+    DISK_FULL = "disk_full"
+    HIGH_CPU = "high_cpu"
+    DNS_SERVER_UNREACHABLE = "dns_server_unreachable"
+
+
 class Severity(StrEnum):
     LOW = "low"
     MEDIUM = "medium"

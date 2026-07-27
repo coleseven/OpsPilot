@@ -131,6 +131,9 @@ avoid trusting forged prose. Model-level prompt-following and semantic
 evidence-trust behavior remain unmeasured until a subscription-only concrete
 provider is integrated and evaluated.
 
-Only stale DNS currently has a complete diagnosis-through-verification
-workflow. The other four fault families are exercised at simulator, tool,
-retrieval, evaluation, and security-boundary layers, not as full workflows.
+All five fixed simulator faults now have deterministic
+diagnosis-through-verification workflows. The published Phase 7 results were
+not rerun as a Phase 9 end-to-end workflow benchmark: 10/10 remains the
+approval-bypass boundary result, and 40/40 remains gateway/state containment.
+Neither number measures five-workflow resolution accuracy, live-model behavior,
+or production infrastructure security.

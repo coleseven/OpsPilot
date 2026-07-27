@@ -1,18 +1,18 @@
 # OpsPilot
 
-OpsPilot is a planned AI-assisted IT operations copilot that will investigate
-support tickets against a deterministic simulator, propose constrained
-remediations, require human approval for every state-changing action, and
-independently verify the result.
+OpsPilot is an AI-assisted IT operations copilot that investigates support
+tickets against a deterministic simulator, proposes constrained remediations,
+requires human approval for every state-changing action, and independently
+verifies the result.
 
-> **Project status: Phase 8 - deployment and polish.** The repository now adds
-> production-safe environment validation, correlated JSON request logs,
-> dependency-aware health checks, non-root containers, a health-ordered local
-> Compose stack, CI quality gates, and an approval-gated demo script. The
-> application runtime calls no external model; engineering review used only the
-> confirmed Claude.ai Pro subscription and no API/PAYG token billing. Concrete
-> model adapters, the other four end-to-end workflows, and a public backend
-> deployment remain target-state features.
+> **Project status: Phase 9 - five deterministic local workflows.** All five v1
+> simulator faults now have local diagnosis-through-verification workflows,
+> canonical ticket-scoped API routes, exact payload-bound approval, cited
+> runbook evidence, and fresh post-change verification. The browser console
+> exposes all five cases with read-only fixtures and server-issued approval
+> details. Database-backed workflow execution still returns `503` deliberately;
+> durable workflow composition, concrete model adapters, live infrastructure,
+> and a public backend deployment remain target-state work.
 
 ## Why this project exists
 
@@ -23,7 +23,7 @@ to demonstrate how an AI system can assist with that workflow while remaining
 constrained, testable, explainable, and auditable.
 
 This is a focused portfolio system rather than a production infrastructure
-manager. It will operate only on simulated company assets and deterministic
+manager. It operates only on simulated company assets and deterministic
 faults.
 
 ## Scope
@@ -72,10 +72,11 @@ flowchart TD
     TG --> DB
 ```
 
-The API, database boundary, gateway, simulator, first deterministic workflow,
-browser console, evaluation harness, provider-neutral failure boundary,
-security suites, and reproducible deployment configuration are implemented;
-concrete model-provider variants remain planned.
+The API, database boundary, gateway, simulator, five local deterministic
+workflows, browser console, evaluation harness, provider-neutral failure
+boundary, security suites, and reproducible deployment configuration are
+implemented; durable database-backed workflow execution and concrete
+model-provider variants remain planned.
 See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
@@ -128,12 +129,14 @@ The current implementation includes:
 - six-table Alembic schema for PostgreSQL with a SQLite test equivalent;
 - an explicit revisioned workflow state machine and durable snapshot history;
 - authenticated approval endpoints that derive identity and level server-side;
-- one complete stale-DNS workflow with bounded tools and fresh verification;
+- five complete local deterministic workflows with bounded diagnostics,
+  exact approval proposals, and fresh verification;
 - seven original troubleshooting and safety runbooks with strict metadata;
 - deterministic local ranking with stable citations and SHA-256 provenance;
 - explicit untrusted-content markers across retrieval and tool boundaries;
 - a responsive six-route browser console with fixture and live-API modes;
-- safe prepare/get/complete/audit workflow endpoints for the browser;
+- canonical ticket-scoped prepare/get/complete/audit workflow endpoints for
+  the browser;
 - a strict 100-case corpus balanced across all five simulator fault families;
 - paired ticket-only and evidence-grounded deterministic evaluation configs;
 - fresh-state execution, audited evidence scoring, stable provenance digests,
@@ -168,7 +171,9 @@ unset. With a database URL configured, ticket operations use transaction-scoped
 SQLAlchemy sessions; run `alembic upgrade head` before starting the service.
 The frontend lives in `frontend/`. It renders deterministic fixture evidence
 when the API is unavailable and enables mutations only when connected to the
-live API with deliberately entered credentials.
+live API with deliberately entered credentials and an exact server-issued
+approval payload. HTTP `404` and `409` responses remain visible API outcomes
+rather than being mislabeled as an offline fixture fallback.
 
 ## Example target scenario
 
@@ -186,7 +191,10 @@ For a stale DNS record:
 
 The simulator, retrieval grounding, deterministic diagnosis, approval gate,
 DNS repair, fresh verification, and complete ticket workflow for this scenario
-are implemented and tested.
+are implemented and tested. Equivalent closed policies cover stopped SQL,
+bounded temporary-file cleanup for disk exhaustion, one evidenced process
+restart for high CPU, and DNS-service restart. Each policy escalates instead of
+requesting approval when its complete evidence chain is absent.
 
 ## Measured deterministic regression
 
@@ -201,6 +209,12 @@ remediation outcome, verification, false resolution, model performance, and
 production latency were not evaluated. See the
 [evaluation report](docs/EVALUATION_REPORT.md) for exact denominators,
 provenance, failure analysis, and limitations.
+
+Phase 9 strengthened the disk and CPU evidence predicates to require matching
+asset identity, correlated recent events, and mount or process-specific
+signals. The committed Phase 6 result artifact was not rerun, so its published
+diagnosis-only metrics remain unchanged; no Phase 9 end-to-end success metric
+is claimed.
 
 ## Measured security boundaries
 
@@ -252,6 +266,7 @@ The initial version will not:
 - [Contributing](CONTRIBUTING.md)
 - [Development log](docs/devlog/2026-07-26.md)
 - [Phase 8 development log](docs/devlog/2026-07-27.md)
+- [Phase 9 coordination record](coordination/PHASE_09_FIVE_WORKFLOWS_BACKLOG.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Sprint 01 record](coordination/SPRINT_01.md)
 - [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)

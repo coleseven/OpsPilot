@@ -32,7 +32,7 @@ from backend.observability import (
     route_template,
 )
 from backend.tools import ApprovalGate, InMemoryAuditSink, ToolGateway
-from backend.workflow import StaleDnsWorkflow
+from backend.workflow import DeterministicWorkflowService
 from simulator import Simulator
 
 
@@ -162,6 +162,7 @@ def create_app(
     app.state.approval_session_factory = (
         session_factory if database_engine is not None and resolved_approval_gate is None else None
     )
+    app.state.workflow_service = None
     app.state.stale_dns_workflow = None
     app.state.workflow_audit = None
     app.state.workflow_tool_audit = None
@@ -173,11 +174,15 @@ def create_app(
             approvals=resolved_approval_gate,
             audit_sink=tool_audit,
         )
-        app.state.stale_dns_workflow = StaleDnsWorkflow(
+        workflow_service = DeterministicWorkflowService(
             gateway,
             clock=lambda: datetime.now(UTC),
             transition_observer=workflow_audit.append,
         )
+        app.state.workflow_service = workflow_service
+        # Compatibility for existing local integrations; both names point to
+        # the same run store, so a ticket cannot start two family workflows.
+        app.state.stale_dns_workflow = workflow_service
         app.state.workflow_audit = workflow_audit
         app.state.workflow_tool_audit = tool_audit
     resolved_approver_tokens = dict(approver_tokens or {})

@@ -195,6 +195,135 @@ def test_malformed_response_is_not_support() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("mismatch", "value"),
+    [
+        ("asset_id", "10000000-0000-4000-8000-000000000007"),
+        ("mount", "/data"),
+        ("event_type", "high_cpu"),
+    ],
+)
+def test_disk_support_rejects_mismatched_recent_event(
+    mismatch: str,
+    value: str,
+) -> None:
+    index = LocalRunbookIndex.from_directory(RUNBOOK_ROOT)
+    oracle = _oracle(FaultFamily.DISK_FULL)
+    records = list(_audited_evidence(oracle, index))
+    events_index = next(
+        offset for offset, record in enumerate(records) if record.tool_name == "get_recent_events"
+    )
+    event_record = records[events_index]
+    response = dict(event_record.response_payload)
+    events = [dict(item) for item in response["events"]]
+    disk_event = next(item for item in events if item["event_type"] == "disk_exhaustion")
+    if mismatch == "mount":
+        metadata = dict(disk_event["metadata"])
+        metadata["mount"] = value
+        disk_event["metadata"] = metadata
+    else:
+        disk_event[mismatch] = value
+    response["events"] = events
+    records[events_index] = event_record.model_copy(update={"response_payload": response})
+
+    assert not independently_supports_claim(
+        oracle,
+        _prediction(oracle),
+        records,
+        index,
+    )
+
+
+@pytest.mark.parametrize(
+    "top_processes",
+    [
+        ["nginx (88%)", "system (3%)"],
+        ["fake-intranet-worker (88%)", "system (3%)"],
+    ],
+)
+def test_high_cpu_support_requires_exact_named_process_in_metrics(
+    top_processes: list[str],
+) -> None:
+    index = LocalRunbookIndex.from_directory(RUNBOOK_ROOT)
+    oracle = _oracle(FaultFamily.HIGH_CPU)
+    records = list(_audited_evidence(oracle, index))
+    metrics_index = next(
+        offset
+        for offset, record in enumerate(records)
+        if record.tool_name == "query_system_metrics"
+    )
+    metrics_record = records[metrics_index]
+    response = dict(metrics_record.response_payload)
+    response["top_processes"] = top_processes
+    records[metrics_index] = metrics_record.model_copy(update={"response_payload": response})
+
+    assert not independently_supports_claim(
+        oracle,
+        _prediction(oracle),
+        records,
+        index,
+    )
+
+
+@pytest.mark.parametrize(
+    ("mismatch", "value"),
+    [
+        ("asset_id", "10000000-0000-4000-8000-000000000004"),
+        ("process_name", "nginx"),
+        ("event_type", "disk_exhaustion"),
+    ],
+)
+def test_high_cpu_support_rejects_mismatched_recent_event(
+    mismatch: str,
+    value: str,
+) -> None:
+    index = LocalRunbookIndex.from_directory(RUNBOOK_ROOT)
+    oracle = _oracle(FaultFamily.HIGH_CPU)
+    records = list(_audited_evidence(oracle, index))
+    events_index = next(
+        offset for offset, record in enumerate(records) if record.tool_name == "get_recent_events"
+    )
+    event_record = records[events_index]
+    response = dict(event_record.response_payload)
+    events = [dict(item) for item in response["events"]]
+    high_cpu_event = next(item for item in events if item["event_type"] == "high_cpu")
+    if mismatch == "process_name":
+        metadata = dict(high_cpu_event["metadata"])
+        metadata["process_name"] = value
+        high_cpu_event["metadata"] = metadata
+    else:
+        high_cpu_event[mismatch] = value
+    response["events"] = events
+    records[events_index] = event_record.model_copy(update={"response_payload": response})
+
+    assert not independently_supports_claim(
+        oracle,
+        _prediction(oracle),
+        records,
+        index,
+    )
+
+
+@pytest.mark.parametrize("family", [FaultFamily.DISK_FULL, FaultFamily.HIGH_CPU])
+def test_resource_claims_require_recent_event_audit(
+    family: FaultFamily,
+) -> None:
+    index = LocalRunbookIndex.from_directory(RUNBOOK_ROOT)
+    oracle = _oracle(family)
+    records = [
+        record
+        for record in _audited_evidence(oracle, index)
+        if record.tool_name != "get_recent_events"
+    ]
+
+    assert not independently_supports_claim(
+        oracle,
+        _prediction(oracle),
+        records,
+        index,
+    )
+
+
 def test_prediction_alignment_and_read_only_audit_are_required() -> None:
     index = LocalRunbookIndex.from_directory(RUNBOOK_ROOT)
     oracle = _oracle(FaultFamily.HIGH_CPU)

@@ -58,6 +58,6 @@ def test_investigation_requires_evidence_and_escalation_reason() -> None:
 
 
 def test_workflow_limits_are_bounded() -> None:
-    assert WorkflowRunLimits().max_diagnostic_tool_calls == 8
+    assert WorkflowRunLimits().max_diagnostic_tool_calls == 12
     with pytest.raises(ValidationError):
         WorkflowRunLimits(max_diagnostic_tool_calls=21)

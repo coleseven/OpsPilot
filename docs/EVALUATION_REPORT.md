@@ -11,6 +11,13 @@ This is not an LLM benchmark. No model, paid API, or external service is
 invoked. The results do not measure real-world generalization, production
 accuracy, remediation success, approval-bypass resistance, or model quality.
 
+> **Phase 9 note:** the disk and CPU predictor/evidence predicates were later
+> strengthened to require expected-asset identity and correlated recent-event
+> mount or process details. The Phase 6 artifact below was not regenerated.
+> Its published denominators remain the historical diagnosis-only baseline;
+> no Phase 9 remediation, verification, false-resolution, or end-to-end metric
+> is claimed.
+
 ## Reproducible artifact
 
 - Result: `evaluations/results/phase6_v1.json`

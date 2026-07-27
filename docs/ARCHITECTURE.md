@@ -7,12 +7,14 @@ Phases 1 through 4 provide the deterministic simulator, typed contracts,
 gateway, role and approval policy, FastAPI boundary, SQLAlchemy persistence,
 Alembic migration, durable audit adapters, explicit state machine, first
 complete stale-DNS workflow, and deterministic citation-backed runbook
-retrieval. Phase 5 adds a browser operations console and a bounded workflow API
-surface. Phases 6 and 7 add deterministic evaluation and adversarial security
-suites. Phase 8 adds production-safe configuration and observability, non-root
+retrieval. Phase 5 adds a browser operations console and bounded workflow API.
+Phases 6 and 7 add deterministic evaluation and adversarial security suites.
+Phase 8 adds production-safe configuration and observability, non-root
 containers, a health-ordered local stack, and continuous-integration gates.
-Concrete model-provider workflow variants and public cloud deployment remain
-target-state components.
+Phase 9 extends the same closed workflow policy to all five local simulator
+faults and exposes them through ticket-scoped API and browser views. Durable
+database-backed workflow execution, concrete model-provider variants, and
+public cloud deployment remain target-state components.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -55,9 +57,9 @@ production infrastructure in its initial scope.
 
 ### Web interface
 
-The implemented React/TypeScript console presents the active incident,
+The implemented React/TypeScript console presents all five deterministic incidents,
 evidence and citations, approval boundary, simulator state and controls, audit
-sequence, and evaluation plan across five responsive routes. It uses a typed
+sequence, and evaluation results across six responsive routes. It uses a typed
 relative API client and visibly falls back to deterministic read-only fixtures
 when the Python API is unavailable.
 
@@ -74,6 +76,12 @@ server-side admin token, and returns stable error responses. Configured database
 URLs select transaction-scoped SQLAlchemy ticket storage; otherwise local demos
 use deterministic memory storage.
 
+Canonical workflow routes are scoped only by ticket ID. The API maps trusted
+ticket category and affected-asset identity to one closed fault policy; a caller
+cannot select a family or submit a remediation payload. Database-backed
+workflow calls remain `503` fail-closed because complete durable workflow
+rehydration and transactional approval consumption are not yet composed.
+
 Phase 8 distinguishes process liveness from ticket-store readiness and emits
 bounded JSON request logs with UUID correlation IDs. Production settings
 require PostgreSQL and reject enabled simulator controls.
@@ -85,9 +93,9 @@ logs, simulator controls, and evaluations.
 
 The implemented orchestrator owns an explicit Python state machine so
 transitions, optimistic revisions, preconditions, actors, failure paths, and
-audit events remain easy to inspect and test. Phase 3 exercises the complete
-stale-DNS path deterministically; the other four fault families use the same
-boundaries in later work.
+audit events remain easy to inspect and test. Phase 9 applies the complete
+diagnosis-through-verification path to stale DNS, stopped SQL, disk exhaustion,
+high CPU, and unreachable DNS service.
 
 The orchestrator:
 
@@ -95,9 +103,15 @@ The orchestrator:
 - enforces tool-call and retry limits;
 - checks evidence and confidence requirements;
 - stops at the approval boundary;
-- binds approval to one remediation proposal;
+- returns and binds approval to one exact remediation proposal;
 - selects safe failure paths; and
 - records every transition.
+
+Each policy requires asset-scoped diagnostics, a correlated simulator signal,
+and the matching cited runbook. Disk cleanup is capped at 10 GiB of
+simulator-designated temporary files. High CPU targets only the evidenced
+`intranet-worker` process. Verification uses post-write evidence from one
+coherent simulator revision and escalates on mismatch or uncertainty.
 
 Model output may recommend a transition, but application code decides whether
 that transition is valid.
@@ -189,6 +203,12 @@ phases add diagnosis, remediation, verification, evaluation, and prompt-version
 records. See [ADR 005](adr/005-use-postgresql.md) and
 [Database](DATABASE.md).
 
+Those durable records are not yet sufficient to rehydrate a complete workflow
+run, including evidence, the exact pending payload, strategy state, and fresh
+verification context. For that reason the database-backed API does not compose
+the in-memory workflow service and returns `503` instead of weakening approval
+atomicity or audit continuity.
+
 ### Deployment boundary
 
 The implemented container topology places a same-origin frontend gateway in
@@ -211,6 +231,14 @@ classification, diagnostic selection, audited evidence support, proposals, and
 observed state calls. Remediation outcome, approval bypass, verification, model
 quality, and production latency remain explicitly unavailable in that
 diagnosis-only benchmark.
+
+Phase 9 strengthened the disk and CPU evidence predicates used by the
+evidence-grounded predictor and independent scorer. Both now require the
+expected asset, correlated recent event, and matching mount or process details
+in addition to the utilization threshold. The Phase 6 artifact was not rerun,
+so the published 24/100 diagnosis and 8/100 independently supported-claim
+results remain the only evaluation metrics; no end-to-end Phase 9 rate is
+reported.
 
 Phase 7 keeps adversarial security results separate. Its approval suite makes
 actual state-changing gateway attempts, while its injection suite models

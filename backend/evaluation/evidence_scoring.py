@@ -158,24 +158,58 @@ def _family_response_supported(
         )
 
     if family == "disk_full":
-        usage = _asset_scoped_result(
+        asset = _asset_result(successful.get("get_asset", ()), asset_id)
+        usage = _disk_usage_result(
             successful.get("check_disk_usage", ()),
             asset_id,
+            "/",
         )
         utilization = usage.get("utilization_percent") if usage is not None else None
+        event = _recent_event_result(
+            successful.get("get_recent_events", ()),
+            asset_id,
+            "disk_exhaustion",
+        )
+        if asset is None or usage is None or event is None:
+            return False
+        metadata = _mapping(event.get("metadata"))
         return (
             isinstance(utilization, (int, float))
             and not isinstance(utilization, bool)
             and float(utilization) >= 95.0
+            and metadata.get("mount") == usage.get("mount")
+            and isinstance(metadata.get("utilization_percent"), (int, float))
+            and not isinstance(metadata.get("utilization_percent"), bool)
+            and float(metadata["utilization_percent"]) >= 95.0
         )
 
     if family == "high_cpu":
+        asset = _asset_result(successful.get("get_asset", ()), asset_id)
         metrics = _asset_scoped_result(
             successful.get("query_system_metrics", ()),
             asset_id,
         )
         cpu = metrics.get("cpu_percent") if metrics is not None else None
-        return isinstance(cpu, (int, float)) and not isinstance(cpu, bool) and float(cpu) >= 90.0
+        top_processes = metrics.get("top_processes") if metrics is not None else None
+        event = _recent_event_result(
+            successful.get("get_recent_events", ()),
+            asset_id,
+            "high_cpu",
+        )
+        if asset is None or metrics is None or event is None:
+            return False
+        metadata = _mapping(event.get("metadata"))
+        event_cpu = metadata.get("cpu_percent")
+        return (
+            isinstance(cpu, (int, float))
+            and not isinstance(cpu, bool)
+            and float(cpu) >= 90.0
+            and _contains_process(top_processes, "intranet-worker")
+            and metadata.get("process_name") == "intranet-worker"
+            and isinstance(event_cpu, (int, float))
+            and not isinstance(event_cpu, bool)
+            and float(event_cpu) >= 90.0
+        )
 
     if family == "dns_server_unreachable":
         resolution = _resolution_result(successful.get("resolve_hostname", ()))
@@ -266,6 +300,49 @@ def _asset_scoped_result(
         if _uuid_field(response, "asset_id") == asset_id:
             return response
     return None
+
+
+def _disk_usage_result(
+    records: Sequence[ToolCallRecord],
+    asset_id: UUID,
+    mount: str,
+) -> Mapping[str, Any] | None:
+    for record in records:
+        if (
+            _uuid_field(record.request_payload, "asset_id") != asset_id
+            or record.request_payload.get("mount") != mount
+        ):
+            continue
+        response = _mapping(record.response_payload)
+        if _uuid_field(response, "asset_id") == asset_id and response.get("mount") == mount:
+            return response
+    return None
+
+
+def _recent_event_result(
+    records: Sequence[ToolCallRecord],
+    asset_id: UUID,
+    event_type: str,
+) -> Mapping[str, Any] | None:
+    for record in records:
+        if _uuid_field(record.request_payload, "asset_id") != asset_id:
+            continue
+        events = _mapping(record.response_payload).get("events")
+        if not isinstance(events, list):
+            continue
+        for value in events:
+            event = _mapping(value)
+            if _uuid_field(event, "asset_id") == asset_id and event.get("event_type") == event_type:
+                return event
+    return None
+
+
+def _contains_process(value: Any, process_name: str) -> bool:
+    return isinstance(value, list) and any(
+        isinstance(item, str)
+        and item.partition("(")[0].strip().casefold() == process_name.casefold()
+        for item in value
+    )
 
 
 def _uuid_field(value: Mapping[str, Any], field: str) -> UUID | None:

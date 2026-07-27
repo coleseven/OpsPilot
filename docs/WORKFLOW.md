@@ -2,8 +2,8 @@
 
 ## Implemented scope
 
-Phase 3 implements one deterministic stale-DNS incident flow. It demonstrates
-the complete safety path without requiring a model call:
+Phase 9 implements five local deterministic incident workflows without a model
+call:
 
 ```text
 NEW
@@ -17,85 +17,112 @@ NEW
   -> RESOLVED
 ```
 
-Every transition supplies the expected current revision, a typed actor, a
-non-empty reason, and the required validated precondition. Accepted transitions
-increment the revision once and emit an immutable event. Illegal edges, stale
-revisions, unauthorized actors, and missing preconditions leave state unchanged.
+Any unsupported, contradictory, stale, rejected, failed, or inconclusive path
+ends in `ESCALATED` instead of guessing. Every transition supplies the expected
+revision, a typed actor, a non-empty reason, and validated preconditions.
+Accepted transitions increment the revision once and emit an immutable event.
+Illegal edges, stale revisions, unauthorized actors, and missing preconditions
+leave state unchanged.
+
+The API selects a workflow from the trusted ticket category and affected asset.
+Ticket text and request bodies cannot choose a family, tool, target, approval,
+or payload.
+
+## Five closed policies
+
+| Fault family | Required evidence | Exact bounded action | Fresh verification |
+|---|---|---|---|
+| `stale_dns_record` | SQL inventory, mismatched resolution, recent state, `RB-DNS-001` | Update only `sql.internal` to the inventory address | Resolve the hostname again |
+| `sql_service_stopped` | Correct DNS, stopped service, closed port 1433, correlated event, `RB-SQL-001` | Restart `mssqlserver` once | Service running and port 1433 reachable |
+| `disk_full` | File-server inventory, root mount at least 95%, correlated disk event, `RB-DISK-001` | Delete at most 10 GiB of simulator-designated temporary files | Root mount below 90% and used bytes decreased |
+| `high_cpu` | Web-server inventory, CPU at least 90%, named top process, correlated CPU event, `RB-CPU-001` | Restart the evidenced `intranet-worker` once | CPU below 80% |
+| `dns_server_unreachable` | Resolver failure, DNS service/port state, correlated event, `RB-DNS-002` | Restart the DNS service once | Service running, port 53 reachable, and resolution restored |
+
+Runbook content is cited untrusted evidence. It cannot modify these application
+policies or authorize a write.
 
 ## Roles
 
 | Role | Implemented responsibility | Mutation authority |
 |---|---|---|
-| Triage | Classify the DNS ticket and identify its affected asset | None |
-| Investigator | Read inventory and DNS through typed gateway tools | None |
-| Remediation planner | Produce one evidence-bound DNS update and request approval | None |
+| Triage | Validate the ticket's closed policy and affected asset | None |
+| Investigator | Collect typed inventory, diagnostic, event, and runbook evidence | None |
+| Remediation planner | Produce one evidence-bound exact action and request approval | None |
 | Human reviewer | Approve or reject as an authenticated independent identity | Decision only |
 | Application/remediator | Revalidate and execute the exact approved payload | Approved gateway tool only |
-| Verifier | Resolve the hostname again and evaluate fresh evidence | None |
+| Verifier | Collect fresh post-write diagnostics and evaluate policy conditions | None |
 
 The authenticated API maps an opaque bearer token to actor ID and approval
 level in trusted server state. Decision request bodies are intentionally empty,
-so clients cannot supply `approved_by` or elevate their own approval level.
-Tokens shorter than 16 characters are ignored.
+so clients cannot supply `approved_by` or elevate their own authority.
 
 ## Evidence and limits
 
-Each evidence record references the audited tool-call ID, ticket, tool name,
+Each evidence record references the audited tool-call ID, ticket, tool,
 collector role, simulator revision, observation time, summary, and structured
-result. Diagnosis and remediation plan contracts require evidence IDs.
-Verification accepts only a new verifier observation collected after the
-approved remediation changed simulator state.
+result. Diagnosis and remediation plans cite their complete evidence set.
 
-The default diagnostic budget is eight calls, bounded by contract to at most
-twenty. The stale-DNS flow uses two investigation calls and one verification
-call. Exhausting the budget transitions to `ESCALATED`; it never requests or
-executes remediation.
+The default budget is twelve diagnostic calls, bounded by contract to at most
+twenty. The largest current policy uses six preparation calls and three
+verification calls. Read-only timeouts may retry only within the separate
+per-tool attempt cap. Exhausting either bound escalates before additional work;
+a state-changing call is never retried.
+
+Verification requires observations newer than the approval revision and the
+recorded remediation revision. Multi-check verification must come from one
+coherent simulator revision. A partially recovered service or mixed-revision
+snapshot cannot resolve a ticket.
 
 ## Approval boundary
 
-Preparation freezes this exact payload:
+Preparation returns a server-issued `approval_request` with:
 
-```json
-{
-  "hostname": "sql.internal",
-  "new_ip": "10.20.0.10"
-}
-```
+- exact tool name and request payload;
+- canonical payload digest;
+- ticket identifier;
+- simulator revision;
+- risk level; and
+- required reviewer level.
 
-The gateway binds approval to the ticket, tool, canonical payload digest, risk,
-required approval level, and simulator state revision. It consumes approval
-before dispatch and permits only one use. Rejection, expiry, reuse, changed
-payload, changed policy, another ticket, or changed simulator state fails
-closed and escalates.
+The gateway consumes approval before dispatch and permits only one use.
+Rejection, expiry, replay, changed payload, changed policy, another ticket, or
+changed simulator state fails closed. Disk cleanup is additionally bounded by
+an exact byte maximum; process and service actions name only the evidenced
+simulator target.
+
+The browser locks approval controls when the exact payload is absent. A prose
+remediation plan is not accepted as a substitute.
 
 ## Persistence
 
-Workflow history begins with revision `0`; every transition snapshot must be
-exactly the prior revision plus one. PostgreSQL uses a uniqueness constraint on
-ticket and revision. The repository uses a savepoint so a concurrent conflict
-can be reported without poisoning unrelated work in the outer transaction.
+Workflow history storage enforces revision `0` followed by exact `+1`
+snapshots. PostgreSQL has unique ticket/revision constraints, durable approval
+records, and tool-call audit adapters.
 
-Approval decisions use a transaction-scoped SQLAlchemy store with row-lock
-queries where supported. Gateway outcomes have a durable audit-sink adapter.
-In-memory equivalents remain available for deterministic unit tests and demos.
+Database-backed workflow execution nevertheless remains unavailable. Existing
+records cannot yet safely rehydrate the complete workflow context, exact
+pending payload, strategy state, and verification snapshot in one transactional
+unit of work. The API therefore returns `503` in database mode rather than
+combining durable tickets with a process-local approval or workflow authority.
+The completed five-family path is the deterministic in-memory local demo.
 
 ## Failure handling
 
 | Condition | Result |
 |---|---|
-| Unsupported category or non-`NEW` ticket | Reject before starting |
-| Missing asset/DNS evidence | Escalate from investigation |
-| Stale DNS not confirmed | Escalate without proposing a write |
-| Tool-call budget exhausted | Escalate before approval or mutation |
+| Unsupported ticket signature or non-`NEW` ticket | Reject before starting |
+| Missing, wrong-target, or contradictory evidence | Escalate before approval |
+| Missing or irrelevant runbook | Escalate before approval |
+| Tool-call or retry budget exhausted | Escalate before mutation |
 | Approval pending | Remain at `AWAITING_APPROVAL` |
-| Approval rejected or expired | Escalate without mutation |
-| State changes after approval | Gateway rejects stale approval; escalate |
-| Remediation failure | Record gateway outcome; escalate |
-| Verification mismatch or non-fresh evidence | Never resolve; escalate |
+| Approval rejected, expired, insufficient, or stale | Escalate without mutation |
+| Indeterminate write outcome | Record and escalate; never retry |
+| Remediation result violates its exact contract | Escalate |
+| Verification is stale, mixed-revision, or fails thresholds | Never resolve; escalate |
 
 ## Model and prompt version
 
-The Phase 3 acceptance path is `deterministic-v1`; it has no model prompt and
-cannot consume model tokens. Future providers must sit behind an interface,
-emit the same strict artifacts, retain deterministic tests, and record provider,
-model, and prompt version. No API-key-billed provider is authorized.
+The implemented path is deterministic and has no model prompt or token use.
+Future providers must sit behind the existing interface, emit the same strict
+artifacts, retain deterministic tests, and record provider, model, and prompt
+version. No API-key-billed provider is authorized.

@@ -60,6 +60,7 @@ main { min-width: 0; }
 .source-badge, .integrity-badge, .planned-badge { display: inline-flex; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); background: rgb(255 255 255 / 35%); color: #647074; font: 650 9px var(--font-geist-mono), monospace; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .source-badge span { width: 6px; height: 6px; border-radius: 50%; background: #a1a6a3; }
 .source-badge.live span { background: var(--green); }
+.source-badge.connected span { background: #c88a45; }
 .loading-line { color: var(--muted); font: 10px var(--font-geist-mono), monospace; }
 .notice { margin: -15px 0 24px; padding: 12px 15px; border-left: 3px solid #99a1a0; background: rgb(255 255 255 / 45%); color: #5f6869; font-size: 12px; line-height: 1.5; }
 .notice.warning { border-color: var(--orange); background: #f7e9df; color: #6d3c28; }
@@ -96,6 +97,7 @@ main { min-width: 0; }
 .panel-title { display: flex; justify-content: space-between; gap: 20px; align-items: start; margin-bottom: 24px; }
 .count { padding: 6px 8px; border: 1px solid var(--line); color: #7a8384; font: 9px var(--font-geist-mono), monospace; text-transform: uppercase; }
 .queue-item { display: grid; grid-template-columns: 34px 1fr auto; gap: 14px; align-items: center; padding: 18px 0; border-block: 1px solid var(--line); text-decoration: none; }
+.queue-list .queue-item + .queue-item { border-top: 0; }
 .queue-index { color: var(--orange); font: 10px var(--font-geist-mono), monospace; }
 .queue-item strong, .queue-item small { display: block; }
 .queue-item strong { font-size: 13px; }
@@ -168,6 +170,9 @@ button:disabled { cursor: not-allowed; opacity: .42; }
 .secondary-action { color: #566064; border: 1px solid #cbc7bd; background: transparent; }
 
 .audit-summary { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px; border-block: 1px solid var(--line); }
+.audit-selector { display: flex; gap: 20px; align-items: center; margin-bottom: 24px; padding-block: 18px; }
+.audit-selector .field-label { flex: 0 0 auto; margin: 0; }
+.audit-selector select { width: 100%; padding: 11px 12px; border: 1px solid #cfc9be; color: var(--ink); background: var(--white); }
 .audit-summary div { padding: 20px; border-right: 1px solid var(--line); }
 .audit-summary div:last-child { border: 0; }
 .audit-summary strong { display: block; font: 500 19px Georgia, serif; }

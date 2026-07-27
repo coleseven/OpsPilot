@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased - Phase 9
+
+- Generalized the deterministic workflow service from stale DNS to exactly five
+  closed local policies: stale DNS, stopped SQL, disk exhaustion, high CPU, and
+  unreachable DNS service.
+- Added canonical ticket-scoped prepare, get, complete, and audit routes while
+  retaining hidden stale-DNS compatibility aliases.
+- Required coherent asset, diagnostic, event, and cited-runbook evidence before
+  any policy can create an exact approval request.
+- Exposed the server-issued tool, payload, digest, simulator revision, risk, and
+  reviewer level so humans can inspect the request actually bound by approval.
+- Added bounded remediations and fresh policy-specific verification, including
+  a 10 GiB temporary-file cleanup cap and an evidenced process-only CPU action.
+- Strengthened the Phase 6 disk and CPU predictor/scorer predicates with asset,
+  event, mount, process, and threshold correlation.
+- Extended the browser dashboard, incident, and audit views across all five
+  ticket IDs; fixture paths remain read-only and approval controls require an
+  exact live payload.
+- Kept database-backed workflow execution deliberately unavailable with `503`;
+  durable workflow rehydration and transactional composition remain deferred.
+- Made no production, live-infrastructure, model-quality, or new end-to-end
+  metric claim. The committed Phase 6 diagnosis-only artifact was not rerun.
+
 ## 0.8.0 - 2026-07-27
 
 - Added strict runtime environment and log-level settings, with PostgreSQL
