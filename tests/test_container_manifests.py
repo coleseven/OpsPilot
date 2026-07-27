@@ -58,3 +58,13 @@ def test_compose_requires_external_credentials() -> None:
     )
     assert compose.count(required_database_url) == 2
     assert "postgresql+psycopg://" not in compose
+
+
+def test_compose_forwards_optional_local_model_configuration() -> None:
+    compose = read("compose.yaml")
+
+    assert "OPSPILOT_MODEL_PROVIDER: ${OPSPILOT_MODEL_PROVIDER:-disabled}" in compose
+    assert "OPSPILOT_OLLAMA_MODEL: ${OPSPILOT_OLLAMA_MODEL:-}" in compose
+    assert (
+        "OPSPILOT_OLLAMA_ENDPOINT: ${OPSPILOT_OLLAMA_ENDPOINT:-http://127.0.0.1:11434/api/chat}"
+    ) in compose

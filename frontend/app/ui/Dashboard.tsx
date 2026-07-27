@@ -8,7 +8,9 @@ import {
   fixtureIncidents,
   fixtureState,
   fixtureTickets,
+  getIncidentReport,
   getJson,
+  type IncidentReport,
   type SimulatorState,
   type Ticket,
   type WorkflowRun,
@@ -24,6 +26,7 @@ export function Dashboard() {
   const [tickets, setTickets] = useState<Ticket[]>(fixtureTickets);
   const [state, setState] = useState(fixtureState);
   const [workflows, setWorkflows] = useState<Record<string, WorkflowRun>>({});
+  const [reports, setReports] = useState<Record<string, IncidentReport>>({});
   const [apiConnected, setApiConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -65,7 +68,7 @@ export function Dashboard() {
         if (failures.length > 0) setError(failures.join("; "));
 
         if (connected && returnedTickets.length > 0) {
-          const workflowResults = await Promise.all(
+          const workflowResults: Array<WorkflowRun | null> = await Promise.all(
             returnedTickets.map(async (ticket) => {
               try {
                 return await getJson<WorkflowRun>(
@@ -88,7 +91,7 @@ export function Dashboard() {
                 ? workflowError.message
                 : "Workflow summary failed",
             );
-            return [];
+            return [] as Array<WorkflowRun | null>;
           });
           setWorkflows(
             Object.fromEntries(
@@ -97,6 +100,33 @@ export function Dashboard() {
                 .map((run) => [run.ticket_id, run]),
             ),
           );
+
+          const terminalRuns = workflowResults.filter(
+            (run): run is WorkflowRun =>
+              run !== null &&
+              (run.status === "resolved" ||
+                run.status === "escalated" ||
+                run.status === "failed"),
+          );
+          const reportResults = await Promise.allSettled(
+            terminalRuns.map((run) =>
+              getIncidentReport(run.ticket_id, controller.signal),
+            ),
+          );
+          if (!controller.signal.aborted) {
+            setReports(
+              Object.fromEntries(
+                reportResults
+                  .filter(
+                    (
+                      result,
+                    ): result is PromiseFulfilledResult<IncidentReport> =>
+                      result.status === "fulfilled",
+                  )
+                  .map((result) => [result.value.ticket.id, result.value]),
+              ),
+            );
+          }
         }
         setLoading(false);
       })
@@ -142,6 +172,57 @@ export function Dashboard() {
     : "Select any supported case to review its read-only preview or prepare live diagnostics.";
   const approvalWaiting = workflowStatus === "awaiting_approval";
   const resolved = workflowStatus === "resolved";
+  const statusCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const ticket of tickets) {
+      const status = workflows[ticket.id]?.status ?? ticket.status;
+      counts.set(status, (counts.get(status) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+  }, [tickets, workflows]);
+  const resolvedCount =
+    statusCounts.find(([status]) => status === "resolved")?.[1] ?? 0;
+  const escalationCount =
+    statusCounts.find(([status]) => status === "escalated")?.[1] ?? 0;
+  const resolutionRate =
+    tickets.length > 0
+      ? `${Math.round((resolvedCount / tickets.length) * 100)}%`
+      : "Unavailable";
+  const resolutionDurations = tickets
+    .filter((ticket) => workflows[ticket.id]?.status === "resolved")
+    .map((ticket) => {
+      const report = reports[ticket.id];
+      if (!report || report.workflow_status !== "resolved") return null;
+      const startedAt = Date.parse(report.ticket.created_at);
+      const completedAt = Date.parse(report.completed_at);
+      if (
+        !Number.isFinite(startedAt) ||
+        !Number.isFinite(completedAt) ||
+        completedAt < startedAt
+      ) {
+        return null;
+      }
+      return completedAt - startedAt;
+    });
+  const averageResolutionLatency =
+    resolvedCount > 0 &&
+    resolutionDurations.length === resolvedCount &&
+    resolutionDurations.every((duration) => duration !== null)
+      ? formatDuration(
+          resolutionDurations.reduce(
+            (total, duration) => total + duration,
+            0,
+          ) / resolvedCount,
+        )
+      : "Unavailable";
+  const latencyDetail =
+    resolvedCount === 0
+      ? "No resolved ticket timestamps"
+      : averageResolutionLatency === "Unavailable"
+        ? "Completion timestamps incomplete"
+        : `${resolvedCount} resolved ${resolvedCount === 1 ? "ticket" : "tickets"}`;
 
   return (
     <div className="page dashboard">
@@ -263,32 +344,36 @@ export function Dashboard() {
         </aside>
       </section>
 
-      <section className="metric-row" aria-label="Simulator overview">
+      <section className="metric-row" aria-label="Incident portfolio metrics">
         <article>
-          <span className="eyebrow">Active faults</span>
-          <strong>{state.active_fault ? "01" : "00"}</strong>
-          <p>{state.active_fault?.replaceAll("_", " ") ?? "Healthy baseline"}</p>
+          <span className="eyebrow">Tickets by status</span>
+          <strong>{String(tickets.length).padStart(2, "0")}</strong>
+          <p className="metric-breakdown">
+            {statusCounts.map(([status, count]) => (
+              <span key={status}>
+                {status.replaceAll("_", " ")} {count}
+              </span>
+            ))}
+          </p>
         </article>
         <article>
-          <span className="eyebrow">Supported cases</span>
-          <strong>05</strong>
-          <p>Exactly five v1 families</p>
+          <span className="eyebrow">Resolution rate</span>
+          <strong>{resolutionRate}</strong>
+          <p>
+            {tickets.length > 0
+              ? `${resolvedCount} of ${tickets.length} visible tickets`
+              : "No visible tickets"}
+          </p>
         </article>
         <article>
-          <span className="eyebrow">State revision</span>
-          <strong>{String(state.state_revision).padStart(2, "0")}</strong>
-          <p>Approval binds to current state</p>
+          <span className="eyebrow">Average resolution latency</span>
+          <strong>{averageResolutionLatency}</strong>
+          <p>{latencyDetail}</p>
         </article>
         <article>
-          <span className="eyebrow">Pending workflows</span>
-          <strong>
-            {
-              Object.values(workflows).filter(
-                (run) => run.status === "awaiting_approval",
-              ).length
-            }
-          </strong>
-          <p>Exact requests waiting</p>
+          <span className="eyebrow">Escalations</span>
+          <strong>{String(escalationCount).padStart(2, "0")}</strong>
+          <p>Exact escalated workflow statuses</p>
         </article>
       </section>
 
@@ -350,4 +435,12 @@ export function Dashboard() {
       </section>
     </div>
   );
+}
+
+function formatDuration(durationMs: number): string {
+  const totalMinutes = Math.round(durationMs / 60_000);
+  if (totalMinutes < 60) return `${totalMinutes}m`;
+  const totalHours = Math.round((totalMinutes / 60) * 10) / 10;
+  if (totalHours < 24) return `${totalHours}h`;
+  return `${Math.round((totalHours / 24) * 10) / 10}d`;
 }

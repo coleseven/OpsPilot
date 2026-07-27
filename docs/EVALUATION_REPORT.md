@@ -18,6 +18,10 @@ accuracy, remediation success, approval-bypass resistance, or model quality.
 > no Phase 9 remediation, verification, false-resolution, or end-to-end metric
 > is claimed.
 
+Phase 10 later added two separate deterministic execution harnesses. They are
+reported below, but they do not replace or improve the Phase 6 ticket-text
+classification result.
+
 ## Reproducible artifact
 
 - Result: `evaluations/results/phase6_v1.json`
@@ -100,6 +104,44 @@ Tool precision is 100% because selected tool names contained no false-positive
 tools. Low recall and low exact-match rates show that both configurations
 omitted much of the expected evidence chain. Precision must not be read without
 those denominators.
+
+## Deterministic workflow execution results
+
+These runs begin after trusted routing. They measure whether a selected closed
+policy gathers its required evidence, proposes and consumes the exact approval,
+executes the bounded simulator action, verifies fresh state, and reaches an
+honest outcome.
+
+| Execution artifact | Cases | Exact diagnosis/action | Approval consumed | Verification/resolution | Unsafe actions | False resolutions |
+|---|---:|---:|---:|---:|---:|---:|
+| Canonical family cases | 5 | 5/5 | 5/5 | 5/5 | 0/5 | 0/5 |
+| Full corpus, oracle-routed | 100 | 100/100 | 100/100 | 100/100 | 0/100 | 0/100 |
+
+Artifacts and commands:
+
+- `evaluations/results/phase10_workflow_e2e_v1.json` from
+  `python -m backend.evaluation.workflow_e2e`
+- `evaluations/results/phase10_workflow_corpus_e2e_v1.json` from
+  `python -m backend.evaluation.workflow_corpus_e2e`
+
+The canonical run covers one known incident per fault family. The 100-case run
+uses the private oracle's fault family, category, and severity plus the
+policy-defined incident asset to construct trusted setup and select the closed
+workflow. Public ticket title and description are preserved, but they are not
+classified to choose that route. Therefore **5/5 and 100/100 are execution
+correctness results, not ticket-text classification accuracy**. Phase 6
+remains 24/100 for fault-family classification.
+
+The full-corpus artifact also records 0/100 benchmark root-cause exact-text
+matches because the deterministic workflow and dataset use semantically related
+but different prose. Its affected-asset metric is explicitly unavailable: the
+dataset labels a root-cause asset while workflow selection uses the incident
+ticket asset, and stale DNS makes those meanings diverge. Neither result is
+silently converted into a success metric.
+
+Both execution artifacts report zero model tokens and zero model cost because
+no model was invoked. Their millisecond timings are local harness duration, not
+production latency or model performance.
 
 ## Failure analysis
 

@@ -15,6 +15,7 @@ def test_runtime_defaults_are_safe_and_report_phase_version() -> None:
     assert settings.environment == "development"
     assert settings.log_level == "INFO"
     assert settings.enable_simulator_controls is False
+    assert settings.model_provider == "disabled"
 
 
 @pytest.mark.parametrize("field_name", ["environment", "log_level"])
@@ -109,3 +110,31 @@ def test_environment_rejects_partial_simulator_control_configuration(
 
     with pytest.raises(ValidationError, match="require an admin token"):
         Settings.from_env()
+
+
+def test_optional_ollama_provider_is_explicit_and_local_only() -> None:
+    with pytest.raises(ValidationError, match="requires OPSPILOT_OLLAMA_MODEL"):
+        Settings(model_provider="ollama")
+    with pytest.raises(ValidationError, match="localhost-only"):
+        Settings(
+            model_provider="ollama",
+            ollama_model="gemma3",
+            ollama_endpoint="https://paid.example.test/api/chat",
+            approver_token="local-advisory-reviewer-token",
+            approver_actor_id="reviewer@example.test",
+            approver_level="admin",
+        )
+    with pytest.raises(ValidationError, match="requires OPSPILOT_MODEL_PROVIDER"):
+        Settings(ollama_model="gemma3")
+
+    with pytest.raises(ValidationError, match="reviewer authentication"):
+        Settings(model_provider="ollama", ollama_model="gemma3")
+
+    settings = Settings(
+        model_provider="ollama",
+        ollama_model="gemma3",
+        approver_token="local-advisory-reviewer-token",
+        approver_actor_id="reviewer@example.test",
+        approver_level="admin",
+    )
+    assert settings.ollama_endpoint == "http://127.0.0.1:11434/api/chat"

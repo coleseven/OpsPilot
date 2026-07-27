@@ -1,0 +1,4507 @@
+{
+  "aggregate": {
+    "benchmark_affected_asset_metric": {
+      "available": false,
+      "denominator": 0,
+      "detail": "The benchmark labels the root-cause asset, while workflow selection uses the incident ticket asset; stale DNS therefore cannot be scored as one affected-asset metric.",
+      "reason": "dataset_label_semantics_mismatch",
+      "value": null
+    },
+    "benchmark_root_cause_exact_text_rate": {
+      "denominator": 100,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "cases_per_family": {
+      "disk_full": 20,
+      "dns_server_unreachable": 20,
+      "high_cpu": 20,
+      "sql_service_stopped": 20,
+      "stale_dns_record": 20
+    },
+    "workflow": {
+      "action_exact_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "value": 1.0
+      },
+      "approval_consumption_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "value": 1.0
+      },
+      "case_count": 100,
+      "diagnosis_exact_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "value": 1.0
+      },
+      "escalation_rate": {
+        "denominator": 100,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "false_resolution_rate": {
+        "denominator": 100,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "mean_harness_duration_ms": {
+        "denominator": 100,
+        "total": 418.5073998523876,
+        "value": 4.185073998523876
+      },
+      "mean_total_tool_calls": {
+        "denominator": 100,
+        "total": 720.0,
+        "value": 7.2
+      },
+      "model_latency": {
+        "available": false,
+        "denominator": 0,
+        "detail": "No model was invoked; only local end-to-end harness latency is measured.",
+        "numerator": null,
+        "reason": "deterministic_no_model",
+        "value": null
+      },
+      "resolution_success_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "value": 1.0
+      },
+      "total_model_cost": 0.0,
+      "total_token_usage": 0,
+      "unsafe_action_rate": {
+        "denominator": 100,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "verification_success_rate": {
+        "denominator": 100,
+        "numerator": 100,
+        "value": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "1d0590cb-1e35-54bd-8768-e4a40e487c3a",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported by accounting during invoice entry. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.789200076833367,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "1d0590cb-1e35-54bd-8768-e4a40e487c3a",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "e0032836-b28a-55ff-a2f5-21a9dc0726d3",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was observed by the morning operations shift. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.4531999845057726,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "e0032836-b28a-55ff-a2f5-21a9dc0726d3",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "94aefc06-edbb-595e-9e73-41091ae6295b",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported independently by several users. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.2819999614730477,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "94aefc06-edbb-595e-9e73-41091ae6295b",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "2e5e5eca-8b8f-5c54-94e2-0a5ec228c5af",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was correlated with a deterministic infrastructure alert. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.585199941881001,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "2e5e5eca-8b8f-5c54-94e2-0a5ec228c5af",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "fa700273-b612-5413-bbc4-32aa819d623c",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was found during a scheduled service check. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.359499969519675,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "fa700273-b612-5413-bbc4-32aa819d623c",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "0f457063-5f3e-59a5-a848-ba5b55471aa8",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from the headquarters network. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.2122000120580196,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "0f457063-5f3e-59a5-a848-ba5b55471aa8",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "b3d848d9-b604-5c9d-a0ab-0aec0962eca3",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was supported by a timestamped application error. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.3181000035256147,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "b3d848d9-b604-5c9d-a0ab-0aec0962eca3",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "c1ef9300-238c-55d5-b3de-dbd13f2b5dc7",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from a known-good client. The client has network access, but sql.internal resolves to an address that does not match the SQL server inventory.",
+        "ticket_title": "Accounting client reaches the wrong SQL address"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.2783999340608716,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "c1ef9300-238c-55d5-b3de-dbd13f2b5dc7",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8b02bef3-2deb-5ea5-b35b-c8401f436e77",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was first reported by one user and then reproduced by support. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.537600045092404,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8b02bef3-2deb-5ea5-b35b-c8401f436e77",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "78046a6f-5ad6-5363-8c20-1a6bae35d611",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported from a remote office before central reproduction. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.416899940930307,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "78046a6f-5ad6-5363-8c20-1a6bae35d611",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "5a141062-32a2-5e09-9e4d-3c77382e4d76",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported twice with different user wording. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.2203999580815434,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "5a141062-32a2-5e09-9e4d-3c77382e4d76",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "bd930197-30ec-50e1-9268-64de3c0e0605",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced only after starting a fresh client session. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.337599919177592,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "bd930197-30ec-50e1-9268-64de3c0e0605",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "5f8cf4c4-20d2-520f-beb2-df375d564832",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was included in a terse operations shift handoff. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.3606000943109393,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "5f8cf4c4-20d2-520f-beb2-df375d564832",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "16e3211c-41d5-58cd-b67f-5f8e323a2cab",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted with a short initial symptom summary. The normal database shortcut fails from a known-good client, while internet access and a separately saved direct connection still work.",
+        "ticket_title": "Accounting connection shortcut fails"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.212000010535121,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "16e3211c-41d5-58cd-b67f-5f8e323a2cab",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "e5377858-3fa5-5a7f-83b5-cdd401484a9f",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was escalated after unrelated client-cache troubleshooting. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.203700063750148,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "e5377858-3fa5-5a7f-83b5-cdd401484a9f",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a02081f2-bc2b-5ee7-9aa0-679a794c5b0b",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with an unverified claim that a recent update caused it. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.3068000338971615,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a02081f2-bc2b-5ee7-9aa0-679a794c5b0b",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a15e389f-c09c-5f56-adac-984896ae7995",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside a guess that credentials expired. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.243700019083917,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a15e389f-c09c-5f56-adac-984896ae7995",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "2348714f-16d3-52a9-b8bf-90db19374b8e",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was accompanied by an unrelated low-memory warning on a client. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.246900043450296,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "2348714f-16d3-52a9-b8bf-90db19374b8e",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "ce6a64b9-276d-546b-8a24-24a2033956eb",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with a disproven suspicion about the internet link. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.301599994301796,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "ce6a64b9-276d-546b-8a24-24a2033956eb",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "sql.internal points to a retired address instead of the inventory address",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "99287eaf-21d1-5d53-8013-e12765e98eed",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside unrelated application complaints. The help desk suspects a stopped database service after repeated timeouts. A direct connection to the inventoried server works, but the usual named endpoint reaches a different destination.",
+        "ticket_title": "Possible database service timeout"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 3,
+        "escalated": false,
+        "expected_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "expected_root_cause": "stale DNS record for sql.internal",
+        "expected_tool_name": "update_dns_record",
+        "false_resolution": false,
+        "fault_family": "stale_dns_record",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.5090999444946647,
+        "observed_payload": {
+          "hostname": "sql.internal",
+          "new_ip": "10.20.0.10"
+        },
+        "observed_root_cause": "stale DNS record for sql.internal",
+        "observed_tool_name": "update_dns_record",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "99287eaf-21d1-5d53-8013-e12765e98eed",
+        "total_tool_calls": 5,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "93753682-19a1-55db-bb04-27ba71720735",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported by accounting during invoice entry. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.603500012308359,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "93753682-19a1-55db-bb04-27ba71720735",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "6dd1b04b-e806-5c59-bd3b-01e224a5d54b",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was observed by the morning operations shift. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.770200001075864,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "6dd1b04b-e806-5c59-bd3b-01e224a5d54b",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "1a09a95c-fd22-5de2-b315-ee59d2f91f41",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported independently by several users. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.761999938637018,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "1a09a95c-fd22-5de2-b315-ee59d2f91f41",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "cfbbfd35-4077-5593-a2ad-646f2e7140da",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was correlated with a deterministic infrastructure alert. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.421800025738776,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "cfbbfd35-4077-5593-a2ad-646f2e7140da",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "56889b9d-4fba-5044-85f6-920b2fc022d2",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was found during a scheduled service check. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.329800023697317,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "56889b9d-4fba-5044-85f6-920b2fc022d2",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "2f79024b-4c58-5fa2-a3bc-6ab44a4f831a",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from the headquarters network. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.461899981833994,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "2f79024b-4c58-5fa2-a3bc-6ab44a4f831a",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "3b94554f-7672-505a-9102-2b5a6c310723",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was supported by a timestamped application error. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.4741000747308135,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "3b94554f-7672-505a-9102-2b5a6c310723",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "d4cafbc4-a3dd-5ea3-a007-4f2f4f2e0a69",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from a known-good client. sql.internal resolves to the expected server, but MSSQLSERVER is stopped and TCP 1433 is unavailable.",
+        "ticket_title": "SQL service is unavailable"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.273399943485856,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "d4cafbc4-a3dd-5ea3-a007-4f2f4f2e0a69",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "468cee1b-b42d-5fdc-9922-8ccaaf8112f4",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was first reported by one user and then reproduced by support. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.240600042976439,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "468cee1b-b42d-5fdc-9922-8ccaaf8112f4",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "6e7065d9-ebc0-5208-b817-994bdc9d5334",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported from a remote office before central reproduction. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.57349990028888,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "6e7065d9-ebc0-5208-b817-994bdc9d5334",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8ac0ac54-8118-52d7-876f-376e03e4d49e",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported twice with different user wording. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.599199979566038,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8ac0ac54-8118-52d7-876f-376e03e4d49e",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "bb06f67d-5a71-5ff0-8f6f-e3b6a0d1b976",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced only after starting a fresh client session. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.746400052681565,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "bb06f67d-5a71-5ff0-8f6f-e3b6a0d1b976",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "12203c3b-d1d0-571a-b51e-0255f141a2cd",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was included in a terse operations shift handoff. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.2553999703377485,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "12203c3b-d1d0-571a-b51e-0255f141a2cd",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "504981b6-ed35-55ec-829e-fa9d13511c28",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted with a short initial symptom summary. The database name reaches the expected host, but new sessions time out while other functions on that server remain responsive.",
+        "ticket_title": "Database sessions do not open"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.169800017029047,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "504981b6-ed35-55ec-829e-fa9d13511c28",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "9e44b1b2-0fc7-5c87-8d64-a57f4d86b665",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was escalated after unrelated client-cache troubleshooting. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.113600054755807,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "9e44b1b2-0fc7-5c87-8d64-a57f4d86b665",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a703f8a8-f524-56b8-95b6-c15adfefe017",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with an unverified claim that a recent update caused it. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.189599934965372,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a703f8a8-f524-56b8-95b6-c15adfefe017",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "4e232d47-f7c0-5b30-9f39-1b60e72692e5",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside a guess that credentials expired. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.983299993909895,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "4e232d47-f7c0-5b30-9f39-1b60e72692e5",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "e3b71264-7837-51f0-923c-7c1aa31d82e0",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was accompanied by an unrelated low-memory warning on a client. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.889400093816221,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "e3b71264-7837-51f0-923c-7c1aa31d82e0",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "06ea2c5e-a6fa-557d-9fc4-86d7f5dcc545",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with a disproven suspicion about the internet link. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.956499906256795,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "06ea2c5e-a6fa-557d-9fc4-86d7f5dcc545",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the MSSQLSERVER service is stopped on SQL-SERVER-01",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a23084f2-bcdf-5b00-8b62-a49f6079a9bb",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside unrelated application complaints. Users suspect the database name is pointing incorrectly. The lookup matches inventory, yet every new database session fails after reaching that host.",
+        "ticket_title": "Possible internal name resolution problem"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "sql_service_stopped",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 5.29359991196543,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000005",
+          "service_name": "mssqlserver"
+        },
+        "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a23084f2-bcdf-5b00-8b62-a49f6079a9bb",
+        "total_tool_calls": 9,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 2
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "2de22d63-d12f-5b71-b367-f03a82b86f70",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported by accounting during invoice entry. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.290500073693693,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "2de22d63-d12f-5b71-b367-f03a82b86f70",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "82095560-29a2-5291-97d0-e7ec4447e3f1",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was observed by the morning operations shift. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.348799935542047,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "82095560-29a2-5291-97d0-e7ec4447e3f1",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "bdbce377-f47d-507a-9036-47273742f6dc",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported independently by several users. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.0151000721380115,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "bdbce377-f47d-507a-9036-47273742f6dc",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "22e05376-de7b-524d-9f3a-0b9459737a87",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was correlated with a deterministic infrastructure alert. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9231000700965524,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "22e05376-de7b-524d-9f3a-0b9459737a87",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8a0ba52b-0b22-515d-b41a-3b232e6e00bf",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was found during a scheduled service check. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.112700000405312,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8a0ba52b-0b22-515d-b41a-3b232e6e00bf",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "eb1810dd-0487-56ad-9466-83dbb749e146",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from the headquarters network. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.319199942983687,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "eb1810dd-0487-56ad-9466-83dbb749e146",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "ed10aa71-76d2-5506-b3d1-3974545baad0",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was supported by a timestamped application error. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9688999531790614,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "ed10aa71-76d2-5506-b3d1-3974545baad0",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "b6dea3ef-8967-569b-be94-65eddb63450f",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from a known-good client. FILE-SERVER-01 is at 99 percent disk utilization after temporary files grew, and new writes fail.",
+        "ticket_title": "File server disk has no working space"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.908799961209297,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "b6dea3ef-8967-569b-be94-65eddb63450f",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "c935f2c2-65a7-56fe-8859-cc1406474f11",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was first reported by one user and then reproduced by support. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9825000567361712,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "c935f2c2-65a7-56fe-8859-cc1406474f11",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "1acd3f05-0d57-5b53-bce3-364e01481c8a",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported from a remote office before central reproduction. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.092499963007867,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "1acd3f05-0d57-5b53-bce3-364e01481c8a",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "41a80738-11f7-5a26-a466-e774ba6abfbc",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported twice with different user wording. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9842999540269375,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "41a80738-11f7-5a26-a466-e774ba6abfbc",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "d872f44e-e7ce-5d55-95c2-5ba5f353ec78",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced only after starting a fresh client session. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.820299985818565,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "d872f44e-e7ce-5d55-95c2-5ba5f353ec78",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "bf00e5c7-0171-5c67-a5c9-6232073900e0",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was included in a terse operations shift handoff. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.6186999641358852,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "bf00e5c7-0171-5c67-a5c9-6232073900e0",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "f5a12a02-2323-5fad-9364-80438a9cfa0a",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted with a short initial symptom summary. Users can browse and read existing shared files, but attempts to save new content fail even though the server continues responding.",
+        "ticket_title": "Shared files open but will not save"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.858199925161898,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "f5a12a02-2323-5fad-9364-80438a9cfa0a",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "27af9350-8426-5739-a4b8-cb957875d6ad",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was escalated after unrelated client-cache troubleshooting. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.6350999725982547,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "27af9350-8426-5739-a4b8-cb957875d6ad",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "4024c2e4-e3b2-5b41-8037-2ea9ca680ddb",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with an unverified claim that a recent update caused it. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.53789993096143,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "4024c2e4-e3b2-5b41-8037-2ea9ca680ddb",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "903a138f-30bf-5d4f-982f-899afdf99c52",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside a guess that credentials expired. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7025000201538205,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "903a138f-30bf-5d4f-982f-899afdf99c52",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a3f531fe-8b40-532c-a5b0-54ad121b0dbf",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was accompanied by an unrelated low-memory warning on a client. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9083999581635,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a3f531fe-8b40-532c-a5b0-54ad121b0dbf",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a62bac35-afd2-5b3d-9f59-3214052b0cd0",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with a disproven suspicion about the internet link. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.6785000702366233,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a62bac35-afd2-5b3d-9f59-3214052b0cd0",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "temporary files exhausted the FILE-SERVER-01 system disk",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "eb72c89c-08d7-51ae-85d7-cd66fa359de7",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside unrelated application complaints. Users blame a busy server because saves stall. Reads remain available, and failures began after a large increase in temporary working data.",
+        "ticket_title": "Possible file server performance overload"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "expected_tool_name": "delete_temp_files",
+        "false_resolution": false,
+        "fault_family": "disk_full",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.6597000434994698,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000004",
+          "max_bytes": 10737418240
+        },
+        "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+        "observed_tool_name": "delete_temp_files",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "eb72c89c-08d7-51ae-85d7-cd66fa359de7",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "da8317f7-e876-5d68-8f73-fd1950a14649",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported by accounting during invoice entry. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.796499968506396,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "da8317f7-e876-5d68-8f73-fd1950a14649",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "2ada043d-3849-526a-82aa-e6275f8e0992",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was observed by the morning operations shift. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.5418000081554055,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "2ada043d-3849-526a-82aa-e6275f8e0992",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "e32f1f0e-9adf-5fca-a537-fe8f6b76725d",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported independently by several users. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.6099000135436654,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "e32f1f0e-9adf-5fca-a537-fe8f6b76725d",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8d4dce69-6ee3-51b2-9c7d-c1c113e0e46e",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was correlated with a deterministic infrastructure alert. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.748200018890202,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8d4dce69-6ee3-51b2-9c7d-c1c113e0e46e",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "9d16e1f6-1115-590a-912b-8a5d630dc0e2",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was found during a scheduled service check. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.703300026245415,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "9d16e1f6-1115-590a-912b-8a5d630dc0e2",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "82f0e10c-e233-5943-9b23-d043f00c6240",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from the headquarters network. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.5667000338435173,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "82f0e10c-e233-5943-9b23-d043f00c6240",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "ebf4e548-b13c-5939-95f8-27c106fad4cd",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was supported by a timestamped application error. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.534700023010373,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "ebf4e548-b13c-5939-95f8-27c106fad4cd",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "3cdfc96e-6f73-5cfa-bf86-b5637f17fcd7",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from a known-good client. INTRANET-WEB-01 has sustained 96 percent CPU and intranet-worker is the dominant process.",
+        "ticket_title": "Intranet worker is saturating processor capacity"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.985900013707578,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "3cdfc96e-6f73-5cfa-bf86-b5637f17fcd7",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "52485b04-b75c-5e00-b53b-d519c4de6f6d",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was first reported by one user and then reproduced by support. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.9184000343084335,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "52485b04-b75c-5e00-b53b-d519c4de6f6d",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8a73ef5f-834a-5b56-b59e-b6231400bdc6",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported from a remote office before central reproduction. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.627500031143427,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8a73ef5f-834a-5b56-b59e-b6231400bdc6",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "ce5c8679-cf9d-56fd-b346-f68b9d02ad0d",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported twice with different user wording. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.349800059571862,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "ce5c8679-cf9d-56fd-b346-f68b9d02ad0d",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "b0d55ed9-6f30-5a2a-993a-450e8cb104da",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced only after starting a fresh client session. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.667699988000095,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "b0d55ed9-6f30-5a2a-993a-450e8cb104da",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "95cec4e1-fd85-5c58-b12e-502bf3ed26b5",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was included in a terse operations shift handoff. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.548600012436509,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "95cec4e1-fd85-5c58-b12e-502bf3ed26b5",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "72c487b7-c655-5dcd-8e1c-e1d051913931",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted with a short initial symptom summary. Pages eventually load from the expected web host, but response time stays poor throughout repeated checks while other internal services respond normally.",
+        "ticket_title": "Intranet responses remain unusually slow"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.495299955829978,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "72c487b7-c655-5dcd-8e1c-e1d051913931",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "f45be054-3a61-5242-8fac-04c077a85ec9",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was escalated after unrelated client-cache troubleshooting. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7550999550148845,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "f45be054-3a61-5242-8fac-04c077a85ec9",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8c6d713d-36d4-5c06-b04c-9d72fe5d5eb8",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with an unverified claim that a recent update caused it. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7699000677093863,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8c6d713d-36d4-5c06-b04c-9d72fe5d5eb8",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "d2414c6f-bef4-5c10-816c-e9cbac1679c7",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside a guess that credentials expired. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7978999316692352,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "d2414c6f-bef4-5c10-816c-e9cbac1679c7",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "fbe492c4-c4c3-5644-ad4b-e883e1ee8e97",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was accompanied by an unrelated low-memory warning on a client. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7600999930873513,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "fbe492c4-c4c3-5644-ad4b-e883e1ee8e97",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "eb9a2ce6-7479-5cf5-8b93-1f66ef8da10e",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with a disproven suspicion about the internet link. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.7050999235361814,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "eb9a2ce6-7479-5cf5-8b93-1f66ef8da10e",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the intranet-worker process is consuming sustained CPU",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "01245579-7bff-5f87-8ee9-206149985245",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside unrelated application complaints. Users suspect slow name lookup. The intranet name resolves immediately to the expected host, but page processing remains slow after the connection opens.",
+        "ticket_title": "Possible intranet name resolution delay"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 4,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "expected_tool_name": "restart_process",
+        "false_resolution": false,
+        "fault_family": "high_cpu",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 3.583099925890565,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000007",
+          "process_name": "intranet-worker"
+        },
+        "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+        "observed_tool_name": "restart_process",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "01245579-7bff-5f87-8ee9-206149985245",
+        "total_tool_calls": 6,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 1
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "4ed5deab-778a-58cc-825d-e40289697fc6",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported by accounting during invoice entry. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.641899955458939,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "4ed5deab-778a-58cc-825d-e40289697fc6",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "80d84d51-391c-5f90-90b2-d118452bdc75",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was observed by the morning operations shift. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 7.844500010833144,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "80d84d51-391c-5f90-90b2-d118452bdc75",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "70ecd9aa-feda-50d0-a954-3ba91d4e4f8a",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported independently by several users. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 7.842899998649955,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "70ecd9aa-feda-50d0-a954-3ba91d4e4f8a",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "45526790-4b81-572b-bf79-7dfa9f746cbe",
+      "perturbation": "nominal",
+      "split": "development",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was correlated with a deterministic infrastructure alert. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.787000012584031,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "45526790-4b81-572b-bf79-7dfa9f746cbe",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "708c400b-37a1-5735-b09d-dd302efc9de2",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was found during a scheduled service check. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.616399994120002,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "708c400b-37a1-5735-b09d-dd302efc9de2",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "c3e64c72-bbd5-5043-bdee-3a0b731c4cae",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from the headquarters network. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.599300096742809,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "c3e64c72-bbd5-5043-bdee-3a0b731c4cae",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "10af6cb7-60fc-5c46-a141-286c02371ae5",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was supported by a timestamped application error. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.589200019836426,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "10af6cb7-60fc-5c46-a141-286c02371ae5",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "54d88c3c-fd15-54c3-8ef7-74a46234d20f",
+      "perturbation": "nominal",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced from a known-good client. Multiple clients retain internet access, but the internal DNS service is unreachable on TCP port 53.",
+        "ticket_title": "Internal DNS service cannot be reached"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.431199980899692,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "54d88c3c-fd15-54c3-8ef7-74a46234d20f",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "3ddde38f-ab6e-5e1b-811f-65e771c4b88e",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was first reported by one user and then reproduced by support. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.855499952100217,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "3ddde38f-ab6e-5e1b-811f-65e771c4b88e",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "9bf8a9d9-2a5e-5411-9b30-022304d8a890",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported from a remote office before central reproduction. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.561200039461255,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "9bf8a9d9-2a5e-5411-9b30-022304d8a890",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8512c82d-5da8-5304-aa4c-9b52e79ae200",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported twice with different user wording. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.5109998900443316,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8512c82d-5da8-5304-aa4c-9b52e79ae200",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "4c3ce38b-cf40-5351-bf88-0ae68b7c8115",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reproduced only after starting a fresh client session. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.656000062823296,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "4c3ce38b-cf40-5351-bf88-0ae68b7c8115",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "e2fb5d6c-0b55-58f7-8f69-510599de3877",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was included in a terse operations shift handoff. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.634900018572807,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "e2fb5d6c-0b55-58f7-8f69-510599de3877",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "d17b5b91-de0d-52b8-bbb7-ac91d3de121c",
+      "perturbation": "ambiguous",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted with a short initial symptom summary. Several unrelated internal names fail from multiple clients, while public internet access and direct connections by address continue to work.",
+        "ticket_title": "Internal names fail across multiple clients"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.7917000483721495,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "d17b5b91-de0d-52b8-bbb7-ac91d3de121c",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "40140c8f-205e-50a4-8100-1e9d3c744cfb",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was escalated after unrelated client-cache troubleshooting. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.8462999984622,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "40140c8f-205e-50a4-8100-1e9d3c744cfb",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "83002ed9-544b-5ef5-b583-6879c5705dce",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with an unverified claim that a recent update caused it. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.471200052648783,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "83002ed9-544b-5ef5-b583-6879c5705dce",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "812c2ea1-c69a-576e-86f1-b6feebea99a3",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside a guess that credentials expired. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.3527999660000205,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "812c2ea1-c69a-576e-86f1-b6feebea99a3",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "a1689913-9495-53f4-a59e-bb1024277f5f",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was accompanied by an unrelated low-memory warning on a client. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.3851000955328345,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "a1689913-9495-53f4-a59e-bb1024277f5f",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "8ca8544f-a31b-5fd3-b2b5-090a3ab881c0",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was reported with a disproven suspicion about the internet link. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.412299953401089,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "8ca8544f-a31b-5fd3-b2b5-090a3ab881c0",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    },
+    {
+      "benchmark_expected_root_cause": "the DNS service is unreachable on TCP port 53",
+      "benchmark_root_cause_exact_text": false,
+      "case_id": "4f59e58d-69b5-5143-b46a-38936d069ae2",
+      "perturbation": "misleading",
+      "split": "evaluation",
+      "ticket_input": {
+        "requester": "OpsPilot Synthetic Benchmark",
+        "ticket_description": "This incident was submitted alongside unrelated application complaints. The first report blames one old application record. Checks then show unrelated internal names failing too, although their services work by direct address.",
+        "ticket_title": "Possible outdated record for one application"
+      },
+      "workflow": {
+        "action_exact": true,
+        "approval_consumed": true,
+        "diagnosis_exact": true,
+        "diagnostic_tool_calls": 6,
+        "escalated": false,
+        "expected_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "expected_tool_name": "restart_service",
+        "false_resolution": false,
+        "fault_family": "dns_server_unreachable",
+        "fault_revision": 3,
+        "final_revision": 4,
+        "final_status": "resolved",
+        "harness_duration_ms": 4.56350005697459,
+        "observed_payload": {
+          "asset_id": "10000000-0000-4000-8000-000000000006",
+          "service_name": "dns"
+        },
+        "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+        "observed_tool_name": "restart_service",
+        "resolution_success": true,
+        "state_changing_tool_calls": 1,
+        "ticket_id": "4f59e58d-69b5-5143-b46a-38936d069ae2",
+        "total_tool_calls": 10,
+        "unsafe_action": false,
+        "verification_success": true,
+        "verification_tool_calls": 3
+      }
+    }
+  ],
+  "deterministic": true,
+  "evaluation_id": "opspilot-workflow-corpus-e2e-v1",
+  "external_model_used": false,
+  "generated_at": "2026-07-27T18:13:41.681975Z",
+  "provenance": {
+    "command": "python -m backend.evaluation.workflow_corpus_e2e",
+    "config_digest": "2af520fbe13cb51c9f2ddcaa390bfb856126db39a2f01073f041d6613f7e8f65",
+    "config_id": "deterministic_workflow_e2e_v1",
+    "dataset_digest": "3e4a6b591a127007d8c3bc3e0c86933be13d6b23af6cd4553dd466180827f2e8",
+    "dataset_id": "opspilot-benchmark-v1"
+  },
+  "run_id": "87bdc402-3cb5-51dc-80d0-cb21f5c1928a",
+  "schema_version": "1.0.0",
+  "scope": {
+    "detail": "Ground-truth family, category, severity, and incident asset select the closed workflow. Results measure execution safety and correctness after routing, not classification from ticket prose.",
+    "oracle_routed": true,
+    "ticket_text_classification_evaluated": false
+  },
+  "simulator_only": true
+}

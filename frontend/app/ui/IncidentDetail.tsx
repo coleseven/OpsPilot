@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ApiResponseError,
   fixtureEvidence,
   fixtureIncidentForTicket,
+  getIncidentReport,
   getJson,
+  isTerminalWorkflowStatus,
   sendJson,
   type Evidence,
+  type IncidentReport,
   type Ticket,
   type WorkflowApprovalRequest,
   type WorkflowRun,
 } from "@/lib/opspilot";
 import { DataSourceBadge, Notice, type DataSource } from "./Status";
+import { IncidentReportPanel } from "./IncidentReportPanel";
 
 type Action =
   | "idle"
@@ -104,10 +108,41 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
   const [apiConnected, setApiConnected] = useState(false);
   const [liveTicket, setLiveTicket] = useState(false);
   const [workflow, setWorkflow] = useState<WorkflowRun | null>(null);
+  const [report, setReport] = useState<IncidentReport | null>(null);
+  const [reportState, setReportState] = useState<
+    "idle" | "loading" | "ready" | "unavailable"
+  >("idle");
+  const [reportMessage, setReportMessage] = useState<string>();
   const [token, setToken] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
   const [action, setAction] = useState<Action>("idle");
   const [message, setMessage] = useState<string>();
+
+  const loadReport = useCallback(
+    async (run: WorkflowRun, signal?: AbortSignal) => {
+      setReport(null);
+      setReportMessage(undefined);
+      if (!isTerminalWorkflowStatus(run.status)) {
+        setReportState("idle");
+        return;
+      }
+      setReportState("loading");
+      try {
+        const finalReport = await getIncidentReport(run.ticket_id, signal);
+        setReport(finalReport);
+        setReportState("ready");
+      } catch (error) {
+        if (signal?.aborted) return;
+        setReportState("unavailable");
+        setReportMessage(
+          error instanceof ApiResponseError
+            ? `Final report unavailable (${error.status}): ${error.message}`
+            : "The terminal workflow is available, but its validated final report could not be loaded.",
+        );
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -122,6 +157,7 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
             controller.signal,
           );
           setWorkflow(run);
+          await loadReport(run, controller.signal);
         } catch (error) {
           if (error instanceof ApiResponseError && error.status === 404) {
             return;
@@ -143,7 +179,7 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
         }
       });
     return () => controller.abort();
-  }, [fixture, ticketId]);
+  }, [loadReport, ticketId]);
 
   const source: DataSource = workflow
     ? "live"
@@ -193,6 +229,7 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
         `/api/workflows/${ticket.id}/prepare`,
       );
       setWorkflow(prepared);
+      await loadReport(prepared);
       setMessage(
         prepared.status === "awaiting_approval"
           ? "Diagnostics complete. Review the exact server-issued request before deciding."
@@ -236,6 +273,7 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
           `/api/workflows/${ticket.id}/complete`,
         );
         setWorkflow(completed);
+        await loadReport(completed);
         setMessage(
           completed.verification?.success
             ? "The approved change executed and fresh evidence verified the outcome."
@@ -532,6 +570,13 @@ export function IncidentDetail({ ticketId }: { ticketId: string }) {
           )}
         </aside>
       </div>
+      {reportState === "loading" && (
+        <Notice>Validating final incident artifacts…</Notice>
+      )}
+      {reportState === "unavailable" && reportMessage && (
+        <Notice tone="warning">{reportMessage}</Notice>
+      )}
+      {report && <IncidentReportPanel report={report} />}
     </div>
   );
 }

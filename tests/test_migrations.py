@@ -30,7 +30,7 @@ def test_alembic_uses_runtime_database_url(
     finally:
         engine.dispose()
 
-    assert version == "0002_durable_workflow_runs"
+    assert version == "0003_durable_simulator_state"
     assert {
         "alembic_version",
         "tickets",
@@ -40,17 +40,19 @@ def test_alembic_uses_runtime_database_url(
         "workflow_runs",
         "workflow_states",
         "remediation_operations",
+        "simulator_states",
         "audit_events",
     } <= table_names
 
-    command.downgrade(config, "0001_initial")
+    command.downgrade(config, "0002_durable_workflow_runs")
     downgraded_engine = create_engine(runtime_url)
     try:
         downgraded_tables = set(inspect(downgraded_engine).get_table_names())
     finally:
         downgraded_engine.dispose()
-    assert "workflow_runs" not in downgraded_tables
-    assert "remediation_operations" not in downgraded_tables
+    assert "workflow_runs" in downgraded_tables
+    assert "remediation_operations" in downgraded_tables
+    assert "simulator_states" not in downgraded_tables
 
     command.upgrade(config, "head")
     upgraded_engine = create_engine(runtime_url)
@@ -58,4 +60,4 @@ def test_alembic_uses_runtime_database_url(
         upgraded_tables = set(inspect(upgraded_engine).get_table_names())
     finally:
         upgraded_engine.dispose()
-    assert {"workflow_runs", "remediation_operations"} <= upgraded_tables
+    assert {"workflow_runs", "remediation_operations", "simulator_states"} <= upgraded_tables

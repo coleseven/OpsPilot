@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from backend.api.deps import (
     get_simulator,
@@ -36,9 +36,10 @@ def get_health_live() -> HealthResponse:
 
 @health_router.get("/health/ready", response_model=HealthResponse)
 def get_health_ready(
+    request: Request,
     repo: Annotated[TicketRepository, Depends(get_ticket_repo)],
 ) -> HealthResponse:
-    """Readiness probe endpoint that verifies the configured ticket store."""
+    """Verify ticket storage and the complete configured durable runtime."""
     try:
         repo.health()
     except Exception as exc:
@@ -49,6 +50,26 @@ def get_health_ready(
                 "message": "Ticket storage is unavailable",
             },
         ) from exc
+    if not bool(getattr(request.app.state, "durable_runtime_ready", False)):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "not_ready",
+                "message": "Durable workflow runtime is unavailable",
+            },
+        )
+    durable_probe = getattr(request.app.state, "durable_runtime_probe", None)
+    if durable_probe is not None:
+        try:
+            durable_probe.health()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail={
+                    "code": "not_ready",
+                    "message": "Durable workflow runtime is unavailable",
+                },
+            ) from exc
     return HealthResponse(status="ready")
 
 

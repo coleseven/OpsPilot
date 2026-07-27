@@ -29,6 +29,8 @@ served at `/api/openapi.json`.
 | `GET` | `/api/workflows/{ticket_id}` | Read the current workflow view |
 | `POST` | `/api/workflows/{ticket_id}/complete` | Complete only after exact approval |
 | `GET` | `/api/workflows/{ticket_id}/audit` | Read evidence, transitions, and tool calls |
+| `GET` | `/api/workflows/{ticket_id}/report` | Read the validated final incident report |
+| `POST` | `/api/workflows/{ticket_id}/advisory` | Request optional authenticated, read-only local-model advice |
 
 The two state-changing simulator controls are test-environment controls, not
 remediation endpoints. They are disabled unless both
@@ -81,17 +83,39 @@ aliases for stale-DNS callers; new clients use the canonical ticket-scoped
 paths above.
 
 The in-memory demo shares one exact `ApprovalGate` between workflow execution
-and the authenticated approval routes. Database mode still returns `503` for
-workflow routes because a safely rehydratable, transactional durable workflow
-and approval unit of work is not implemented. This fail-closed limitation must
-not be bypassed with a process-local gate in database mode.
+and the authenticated approval routes. Database mode uses the durable workflow
+coordinator: it rehydrates the strict aggregate, locks and persists simulator
+state transactionally, consumes the exact durable approval, creates an
+irreversible operation claim, records the outcome, and supports process
+restart. Conflicts, stale revisions, and indeterminate write outcomes still
+fail closed.
+
+`GET /api/workflows/{ticket_id}/report` is read-only. It returns a report only
+for `resolved`, `escalated`, or `failed` workflows. A non-terminal workflow
+returns `409 incident_report_not_ready`; missing tickets or runs return `404`.
+The assembler cross-validates the ticket, full transition sequence, evidence,
+approval digest, tool audit, verification, and durable operation claim. Any
+integrity disagreement returns `503 incident_report_integrity_error` rather
+than producing a misleading report.
+
+A validated durable stale-DNS example is available as
+[deterministic incident-report JSON](examples/deterministic_stale_dns_incident_report_v1.json).
+
+`POST /api/workflows/{ticket_id}/advisory` accepts exactly `{}` and requires the
+same configured bearer authentication used for human reviewers. The endpoint
+is disabled by default and returns `503 model_advisory_unavailable` unless
+`OPSPILOT_MODEL_PROVIDER=ollama` and a local model name are configured. It can
+run only when investigation has reached `awaiting_approval`, permits one local
+inference at a time, and has no approval, tool-dispatch, verification, or state
+transition authority. See [Model provider](MODEL_PROVIDER.md).
 
 ## Storage
 
-When `OPSPILOT_DATABASE_URL` is unset, the service uses its deterministic,
-process-local ticket repository. When it is set, the service uses
-transaction-scoped SQLAlchemy sessions. Apply `alembic upgrade head` before
-starting against a new database.
+When `OPSPILOT_DATABASE_URL` is unset, the service uses deterministic,
+process-local repositories. When it is set, the service uses
+transaction-scoped SQLAlchemy sessions for ticket, approval, workflow,
+simulator, operation-claim, tool-call, and audit state. Apply
+`alembic upgrade head` before starting against a new database.
 
 ## Error model
 

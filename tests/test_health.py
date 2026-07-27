@@ -7,6 +7,7 @@ from uuid import UUID
 
 from backend.api.repository import TicketRepository
 from backend.config import Settings
+from backend.database import create_all, create_engine_and_session_factory
 from backend.main import create_app
 from backend.models.domain import Ticket
 from tests.api_client import ApiClient
@@ -51,7 +52,11 @@ def test_readiness_fails_without_disclosing_dependency_error() -> None:
 
 def test_readiness_executes_configured_database_connectivity_check(tmp_path: Path) -> None:
     database_path = tmp_path / "health.db"
-    app = create_app(settings=Settings(database_url=f"sqlite:///{database_path}"))
+    database_url = f"sqlite:///{database_path}"
+    engine, _ = create_engine_and_session_factory(database_url)
+    create_all(engine)
+    engine.dispose()
+    app = create_app(settings=Settings(database_url=database_url))
     client = ApiClient(app)
     try:
         response = client.get("/health/ready")

@@ -123,6 +123,17 @@ class _RunContext:
     strategy_state: JsonObject = field(default_factory=dict)
 
 
+@dataclass(frozen=True, slots=True)
+class WorkflowDurableContext:
+    """Persistence-neutral state that is intentionally absent from the public view."""
+
+    remediation_tool_name: str | None
+    remediation_payload: JsonObject | None
+    approval_state_revision: int | None
+    remediation_state_revision: int | None
+    strategy_state: JsonObject
+
+
 class _WorkflowStrategy(Protocol):
     family: FaultFamily
     category: IncidentCategory
@@ -370,6 +381,52 @@ class DeterministicWorkflowService:
         fault_family: FaultFamily | None = None,
     ) -> WorkflowRun:
         return self._get_context(ticket_id, fault_family).view.model_copy(deep=True)
+
+    def durable_context(self, ticket_id: UUID) -> WorkflowDurableContext:
+        """Return a defensive copy of the hidden context needed for restart recovery."""
+
+        context = self._get_context(ticket_id)
+        return WorkflowDurableContext(
+            remediation_tool_name=context.remediation_tool_name,
+            remediation_payload=(
+                dict(context.remediation_payload)
+                if context.remediation_payload is not None
+                else None
+            ),
+            approval_state_revision=context.approval_state_revision,
+            remediation_state_revision=context.remediation_state_revision,
+            strategy_state=dict(context.strategy_state),
+        )
+
+    def restore(
+        self,
+        view: WorkflowRun,
+        durable: WorkflowDurableContext,
+    ) -> None:
+        """Rehydrate one validated aggregate into this short-lived coordinator."""
+
+        if view.ticket_id in self._runs:
+            raise WorkflowNotReadyError(f"workflow already exists for ticket {view.ticket_id}")
+        strategy = self._strategies[view.fault_family]
+        self._runs[view.ticket_id] = _RunContext(
+            workflow=IncidentWorkflow(
+                ticket_id=view.ticket_id,
+                clock=self.clock,
+                status=view.status,
+                revision=view.revision,
+            ),
+            view=view.model_copy(deep=True),
+            strategy=strategy,
+            remediation_tool_name=durable.remediation_tool_name,
+            remediation_payload=(
+                dict(durable.remediation_payload)
+                if durable.remediation_payload is not None
+                else None
+            ),
+            approval_state_revision=durable.approval_state_revision,
+            remediation_state_revision=durable.remediation_state_revision,
+            strategy_state=dict(durable.strategy_state),
+        )
 
     async def _diagnostic(
         self,

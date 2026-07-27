@@ -287,6 +287,7 @@ def test_operation_outcome_is_one_way_and_marks_reconciliation(tmp_path: Path) -
     database_url = f"sqlite:///{tmp_path / 'operation-outcome.db'}"
     _, snapshot = _seed(database_url)
     operation_id = uuid4()
+    tool_call_id = uuid4()
     claimed = _claimed(snapshot, operation_id)
     engine, factory = create_engine_and_session_factory(database_url)
     try:
@@ -302,6 +303,7 @@ def test_operation_outcome_is_one_way_and_marks_reconciliation(tmp_path: Path) -
                 operation_id,
                 outcome="indeterminate",
                 completed_at=completed_at,
+                tool_call_id=tool_call_id,
             )
             assert operation.outcome == "indeterminate"
             assert operation.reconciliation_required is True
@@ -321,12 +323,14 @@ def test_terminal_workflow_requires_matching_operation_outcome(tmp_path: Path) -
     database_url = f"sqlite:///{tmp_path / 'terminal-operation.db'}"
     ticket_id, snapshot = _seed(database_url)
     operation_id = uuid4()
+    tool_call_id = uuid4()
     claimed = _claimed(snapshot, operation_id)
     completed_at = claimed.updated_at + timedelta(seconds=1)
     terminal_view = claimed.view.model_copy(
         update={
             "status": TicketStatus.ESCALATED,
             "revision": claimed.workflow_revision + 1,
+            "remediation_tool_call_id": tool_call_id,
         }
     )
     terminal = claimed.model_copy(
@@ -337,6 +341,7 @@ def test_terminal_workflow_requires_matching_operation_outcome(tmp_path: Path) -
             "view": terminal_view,
             "write_state": WorkflowWriteState.INDETERMINATE,
             "write_completed_at": completed_at,
+            "remediation_tool_call_id": tool_call_id,
             "updated_at": completed_at,
         }
     )
@@ -356,6 +361,7 @@ def test_terminal_workflow_requires_matching_operation_outcome(tmp_path: Path) -
                 operation_id,
                 outcome="indeterminate",
                 completed_at=completed_at,
+                tool_call_id=tool_call_id,
             )
             assert repository.save_cas(terminal, expected_storage_revision=1) == terminal
             assert repository.get(ticket_id).write_state is WorkflowWriteState.INDETERMINATE

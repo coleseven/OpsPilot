@@ -296,6 +296,29 @@ class RemediationOperationRecord(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
 
 
+class SimulatorStateRecord(Base):
+    """Singleton durable simulator snapshot and stable runtime epoch."""
+
+    __tablename__ = "simulator_states"
+    __table_args__ = (
+        CheckConstraint(
+            "schema_version = 1",
+            name="ck_simulator_states_schema_version",
+        ),
+        CheckConstraint(
+            "state_revision >= 0",
+            name="ck_simulator_states_revision",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    schema_version: Mapped[int] = mapped_column(Integer, default=1)
+    runtime_epoch: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), unique=True)
+    state_revision: Mapped[int] = mapped_column(Integer)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON_TYPE)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+
+
 class AuditEventRecord(Base):
     __tablename__ = "audit_events"
 

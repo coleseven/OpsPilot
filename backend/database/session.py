@@ -20,7 +20,17 @@ def create_engine_and_session_factory(
 ) -> tuple[Engine, SessionFactory]:
     """Create an engine and a non-expiring SQLAlchemy 2 session factory."""
 
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    connect_args = (
+        {
+            "check_same_thread": False,
+            # Python's legacy SQLite transaction mode can commit a SAVEPOINT
+            # independently when no BEGIN was emitted for a preceding SELECT.
+            # Disable it so nested claim savepoints remain inside the outer UoW.
+            "autocommit": False,
+        }
+        if database_url.startswith("sqlite")
+        else {}
+    )
     engine = create_engine(database_url, echo=echo, connect_args=connect_args)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     return engine, factory
@@ -40,7 +50,7 @@ def session_scope(factory: SessionFactory) -> Iterator[Session]:
     try:
         yield session
         session.commit()
-    except Exception:
+    except BaseException:
         session.rollback()
         raise
     finally:

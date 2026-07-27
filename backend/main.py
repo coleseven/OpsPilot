@@ -12,14 +12,24 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.api import InMemoryTicketRepository, TicketRepository, api_router, health_router
+from backend.api.advisory_router import advisory_router
 from backend.api.approval_router import approval_router
 from backend.api.approval_schemas import ApproverIdentity
-from backend.api.workflow_router import InMemoryWorkflowAudit, workflow_router
+from backend.api.report_router import report_router
+from backend.api.workflow_router import (
+    InMemoryWorkflowAudit,
+    InMemoryWorkflowToolAudit,
+    workflow_router,
+)
 from backend.config import Settings
 from backend.database import (
     DuplicateTicketError,
+    SimulatorStateConflictError,
+    SQLAlchemyDurableWorkflowService,
+    SQLAlchemySimulatorService,
     SQLAlchemyTicketService,
     create_engine_and_session_factory,
 )
@@ -31,7 +41,13 @@ from backend.observability import (
     resolve_request_id,
     route_template,
 )
-from backend.tools import ApprovalGate, InMemoryAuditSink, ToolGateway
+from backend.providers import (
+    OllamaProviderConfig,
+    OllamaStructuredProvider,
+    StructuredGenerationBoundary,
+    WorkflowAdvisoryService,
+)
+from backend.tools import ApprovalGate, ToolGateway
 from backend.workflow import DeterministicWorkflowService
 from simulator import Simulator
 
@@ -117,6 +133,7 @@ def create_app(
     approver_tokens: Mapping[str, ApproverIdentity | tuple[str, object] | Mapping[str, object]]
     | None = None,
     request_logger: logging.Logger | None = None,
+    workflow_advisory_service: WorkflowAdvisoryService | None = None,
 ) -> FastAPI:
     """Factory function creating a configured FastAPI application.
 
@@ -126,12 +143,23 @@ def create_app(
     resolved_settings = settings or Settings.from_env()
     resolved_simulator = simulator or Simulator()
     database_engine = None
+    durable_simulator = None
+    durable_workflow = None
     database_url = resolved_settings.database_connection_url()
 
     if ticket_repo is None:
         if database_url:
             database_engine, session_factory = create_engine_and_session_factory(database_url)
             resolved_repo: TicketRepository = SQLAlchemyTicketService(session_factory)
+            durable_simulator = SQLAlchemySimulatorService(session_factory)
+            try:
+                durable_simulator.ensure_initialized(resolved_simulator)
+            except (SQLAlchemyError, SimulatorStateConflictError):
+                # Migration/readiness failures remain observable through health
+                # while workflow execution stays unavailable.
+                durable_simulator = None
+            else:
+                durable_workflow = SQLAlchemyDurableWorkflowService(session_factory)
         else:
             initial_tickets: list[Ticket] = []
             for raw_ticket in resolved_simulator.tickets.values():
@@ -152,9 +180,13 @@ def create_app(
     app.state.request_logger = request_logger or configure_request_logger(
         resolved_settings.log_level
     )
-    app.state.simulator = resolved_simulator
+    app.state.simulator = durable_simulator or resolved_simulator
     app.state.ticket_repo = resolved_repo
     app.state.database_engine = database_engine
+    app.state.durable_runtime_ready = database_engine is None or (
+        durable_simulator is not None and durable_workflow is not None
+    )
+    app.state.durable_runtime_probe = durable_simulator
     resolved_approval_gate = approval_gate
     if database_engine is None and resolved_approval_gate is None:
         resolved_approval_gate = ApprovalGate()
@@ -166,9 +198,14 @@ def create_app(
     app.state.stale_dns_workflow = None
     app.state.workflow_audit = None
     app.state.workflow_tool_audit = None
-    if resolved_approval_gate is not None:
+    if durable_workflow is not None:
+        app.state.workflow_service = durable_workflow
+        app.state.stale_dns_workflow = durable_workflow
+        app.state.workflow_audit = durable_workflow
+        app.state.workflow_tool_audit = durable_workflow
+    elif resolved_approval_gate is not None:
         workflow_audit = InMemoryWorkflowAudit()
-        tool_audit = InMemoryAuditSink()
+        tool_audit = InMemoryWorkflowToolAudit()
         gateway = ToolGateway(
             resolved_simulator,
             approvals=resolved_approval_gate,
@@ -199,6 +236,22 @@ def create_app(
             )
         )
     app.state.approver_tokens = resolved_approver_tokens
+    if workflow_advisory_service is not None:
+        app.state.workflow_advisory_service = workflow_advisory_service
+    elif resolved_settings.model_provider == "ollama":
+        if resolved_settings.ollama_model is None:
+            raise ValueError("Ollama model is required when the provider is enabled")
+        local_provider = OllamaStructuredProvider(
+            OllamaProviderConfig(
+                model=resolved_settings.ollama_model,
+                endpoint=resolved_settings.ollama_endpoint,
+            )
+        )
+        app.state.workflow_advisory_service = WorkflowAdvisoryService(
+            StructuredGenerationBoundary(local_provider)
+        )
+    else:
+        app.state.workflow_advisory_service = None
 
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
@@ -231,5 +284,7 @@ def create_app(
     app.include_router(api_router)
     app.include_router(approval_router)
     app.include_router(workflow_router)
+    app.include_router(report_router)
+    app.include_router(advisory_router)
 
     return app

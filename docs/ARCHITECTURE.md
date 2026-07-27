@@ -12,11 +12,12 @@ Phases 6 and 7 add deterministic evaluation and adversarial security suites.
 Phase 8 adds production-safe configuration and observability, non-root
 containers, a health-ordered local stack, and continuous-integration gates.
 Phase 9 extends the same closed workflow policy to all five local simulator
-faults and exposes them through ticket-scoped API and browser views. Phase 10
-adds a complete durable workflow aggregate, optimistic persistence, and an
-irreversible approval-bound operation claim. Database-backed workflow execution,
-concrete model-provider variants, and public cloud deployment remain
-target-state components.
+faults and exposes them through ticket-scoped API and browser views. Phases 10
+and 11 add the complete durable aggregate, optimistic persistence,
+approval-bound operation claim, transactional simulator snapshot,
+restart-safe database coordinator, artifact-backed incident reports, and an
+optional localhost-only Ollama advisory. Public cloud deployment and portfolio
+publication remain human-assisted target-state work.
 Detailed status belongs in the README and dated development log.
 
 ## Architectural goals
@@ -79,17 +80,21 @@ URLs select transaction-scoped SQLAlchemy ticket storage; otherwise local demos
 use deterministic memory storage.
 
 Canonical workflow routes are scoped only by ticket ID. The API maps trusted
-ticket category and affected-asset identity to one closed fault policy; a caller
-cannot select a family or submit a remediation payload. Database-backed
-workflow calls remain `503` fail-closed because the process-local simulator
-cannot yet make mutation atomic with durable dispatch finalization.
+ticket category and affected-asset identity to one closed fault policy; a
+caller cannot select a family or submit a remediation payload. Database-backed
+workflow calls now use a durable coordinator that transactionally persists the
+workflow, exact approval, simulator snapshot, tool/audit artifacts, and
+one-way remediation claim. Stale, conflicting, or indeterminate paths remain
+fail closed.
 
 Phase 8 distinguishes process liveness from ticket-store readiness and emits
 bounded JSON request logs with UUID correlation IDs. Production settings
 require PostgreSQL and reject enabled simulator controls.
 
-Planned endpoint groups include tickets, approvals, evidence, tool calls, audit
-logs, simulator controls, and evaluations.
+Implemented endpoint groups include tickets, approvals, workflows, final
+reports, model advisory, simulator controls, health, and the evidence/tool
+audit views embedded in workflow responses. Evaluation artifacts are generated
+by local harness commands rather than a mutable runtime endpoint.
 
 ### Workflow orchestrator
 
@@ -115,8 +120,10 @@ simulator-designated temporary files. High CPU targets only the evidenced
 `intranet-worker` process. Verification uses post-write evidence from one
 coherent simulator revision and escalates on mismatch or uncertainty.
 
-Model output may recommend a transition, but application code decides whether
-that transition is valid.
+The default path makes no model call. The optional Ollama path is a read-only
+advisory over a completed investigation: deterministic policy must validate its
+strict output, and model output cannot recommend a transition with authority.
+Application code remains the only workflow decision maker.
 
 ### Role-separated workflow
 
@@ -192,8 +199,11 @@ The provider-neutral structured-generation boundary separates trusted
 instructions from explicitly untrusted incident input. It accepts a strict
 response schema, validates provider envelopes and JSON, applies an optional
 semantic policy, retries only explicit transient failures, and otherwise
-returns a typed safe-escalation result. Concrete vendor adapters and versioned
-prompt files remain future work.
+returns a typed safe-escalation result. The implemented Ollama adapter is
+optional, disabled by default, rejects non-loopback endpoints and redirects,
+uses no API-key field, and can only produce authenticated non-authoritative
+advice. It was contract-tested but not exercised against a local Ollama
+installation in the verified environment.
 
 ### PostgreSQL
 
@@ -212,10 +222,12 @@ durable approval and create a unique, irreversible remediation-operation claim.
 Claims do not expire or become reusable after a crash, and uncertain outcomes
 require reconciliation.
 
-This foundation intentionally is not wired to the database-backed API. The
-simulator mutation remains process-local and therefore cannot share the
-PostgreSQL claim transaction. The API continues to return `503` rather than
-risk a committed mutation with a rolled-back claim or an unsafe retry.
+Phase 11 wires this foundation to the database-backed API through a durable
+coordinator and a singleton versioned simulator snapshot. Workflow completion
+locks and compares the relevant revisions, persists simulator mutation and the
+one-way operation outcome, and rehydrates after process restart. A
+terminal-only report assembler then cross-validates persisted source artifacts
+and exposes stable audit references; integrity drift fails closed.
 
 ### Deployment boundary
 
@@ -238,15 +250,23 @@ provenance-bound outcomes for 100 cases per configuration. It measures
 classification, diagnostic selection, audited evidence support, proposals, and
 observed state calls. Remediation outcome, approval bypass, verification, model
 quality, and production latency remain explicitly unavailable in that
-diagnosis-only benchmark.
+historical run.
+
+Separate Phase 10 execution harnesses measure the closed workflows after
+trusted routing: 5/5 canonical cases and 100/100 corpus cases completed exact
+action, approval consumption, fresh verification, and resolution with zero
+unsafe actions or false resolutions. The 100-case runner uses private oracle
+family/category/severity plus the policy incident asset to select the route.
+Those execution results are not ticket-text classification; Phase 6 remains
+24/100 for that metric.
 
 Phase 9 strengthened the disk and CPU evidence predicates used by the
 evidence-grounded predictor and independent scorer. Both now require the
 expected asset, correlated recent event, and matching mount or process details
 in addition to the utilization threshold. The Phase 6 artifact was not rerun,
 so the published 24/100 diagnosis and 8/100 independently supported-claim
-results remain the only evaluation metrics; no end-to-end Phase 9 rate is
-reported.
+results remain the Phase 6 diagnosis-only metrics; no end-to-end Phase 9 rate
+is reported.
 
 Phase 7 keeps adversarial security results separate. Its approval suite makes
 actual state-changing gateway attempts, while its injection suite models

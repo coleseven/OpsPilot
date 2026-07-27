@@ -305,6 +305,12 @@ class SQLAlchemyWorkflowRunRepository:
             raise RemediationOperationConflictError(
                 "a successful operation requires its resulting revision and tool call"
             )
+        if outcome == "indeterminate" and (
+            state_revision_after is not None or tool_call_id is None
+        ):
+            raise RemediationOperationConflictError(
+                "an indeterminate operation requires tool-call evidence without a revision"
+            )
         if state_revision_after is not None and state_revision_after < 0:
             raise RemediationOperationConflictError("operation state revision must be non-negative")
 

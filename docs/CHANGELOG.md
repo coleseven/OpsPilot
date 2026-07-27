@@ -1,6 +1,30 @@
 # Changelog
 
-## Unreleased - Phase 10
+## Unreleased - Phase 11
+
+- Enabled restart-safe database execution for all five deterministic workflows
+  with a schema-versioned simulator snapshot, compare-and-swap persistence, and
+  one-way durable operation outcomes.
+- Added `GET /api/workflows/{ticket_id}/report`, which returns a terminal-only
+  incident report assembled and cross-validated from ticket, workflow,
+  evidence, approval, tool, verification, and operation-claim artifacts.
+- Added the incident-page final report surface and client-side JSON download;
+  live reports are never reconstructed from fixture text.
+- Added canonical 5/5 and oracle-routed 100/100 deterministic execution
+  artifacts with exact action, approval consumption, fresh verification,
+  resolution, zero unsafe actions, and zero false resolutions.
+- Kept those execution results separate from ticket-text classification: the
+  Phase 6 classification baseline remains 24/100, and the 100-case execution
+  route uses private oracle structural fields.
+- Added an optional Ollama adapter and authenticated advisory endpoint. The
+  provider is disabled by default, loopback-only, single-concurrency,
+  non-authoritative, and has no API-key field. It was contract-tested but not
+  run against Ollama because no local installation was available.
+- Used no paid model, API-key billing, pay-as-you-go credits, or metered token
+  service. GitHub publication, public deployment, recorded video, and
+  resume/portfolio updates remain human-assisted.
+
+## 0.10.0 - 2026-07-27
 
 - Added a strict, versioned durable workflow aggregate for all five closed
   fault families, including complete workflow view, approval scope, exact

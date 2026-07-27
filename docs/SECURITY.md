@@ -55,7 +55,13 @@ policy output, permanent provider errors, and invalid provider envelopes return
 a typed escalation on the first attempt. Only explicit transient timeout or
 unavailability errors are retried, with a finite cap.
 
-No concrete Claude, Gemini, or other model adapter was called in Phase 7.
+No concrete Claude, Gemini, or other model adapter was called in Phase 7. A
+later optional Ollama adapter is disabled by default, accepts only
+`http://127.0.0.1:11434/api/chat` or an equivalent loopback host, rejects
+credentials, query strings, redirects, proxies, and non-loopback endpoints,
+and exposes no API-key field. Its endpoint requires configured reviewer bearer
+authentication and its output has no workflow authority. The adapter was not
+actually run against Ollama because no local installation was present.
 
 ### Timeout, cancellation, and retry behavior
 
@@ -74,7 +80,7 @@ isolation before production use.
 
 ### Durable dispatch claims
 
-Phase 10 adds a second replay boundary for future database-backed execution.
+Phase 10 adds a second replay boundary for database-backed execution.
 The current workflow aggregate freezes the exact tool, payload, digest,
 approval authority, simulator revision, and backend runtime epoch. Claiming a
 write conditionally consumes that exact approved row and creates a unique
@@ -82,9 +88,20 @@ remediation operation in the same database transaction.
 
 The claim has no timeout, lease, or automatic recovery to an unclaimed state.
 After dispatch might have started, only a one-way terminal outcome is allowed.
-An uncertain outcome is durable and requires reconciliation. Database-backed
-execution remains disabled because the process-local simulator mutation cannot
-yet participate in that transaction.
+An uncertain outcome is durable and requires reconciliation. Phase 11 adds a
+transactional simulator snapshot and database coordinator so mutation,
+workflow progress, tool/audit artifacts, and operation outcome persist across
+restart without reopening the approval.
+
+### Incident-report integrity
+
+Final reports are not model summaries. The server assembles them only from
+validated ticket, workflow, evidence, approval, tool-call, verification, and
+operation-claim artifacts. It requires a terminal status and complete ordered
+transition history, verifies exact payload digests and ticket ownership, and
+rejects conflicting or duplicate remediation records. A non-terminal report
+returns `409`; artifact drift returns `503` instead of omitting the conflict or
+inventing a conclusion.
 
 ### Audit confidentiality and integrity
 

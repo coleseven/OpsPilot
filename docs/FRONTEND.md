@@ -7,7 +7,7 @@ The Phase 5 console is a React/TypeScript application in `frontend/`:
 | Route | Purpose |
 |---|---|
 | `/` | Five-incident command queue and simulator summary |
-| `/incidents/{id}` | Ticket-aware diagnosis, evidence, citation, exact approval, and completion |
+| `/incidents/{id}` | Diagnosis, evidence, exact approval, completion, and final incident report |
 | `/simulator` | Exactly five deterministic fault families and privileged controls |
 | `/audit` | Ticket-selectable evidence, workflow transitions, and tool-call outcomes |
 | `/evaluation` | Measured Phase 6 deterministic evaluation and limitations |
@@ -39,6 +39,7 @@ The incident and audit views use canonical ticket-scoped workflow paths:
 /api/workflows/{ticket_id}/prepare
 /api/workflows/{ticket_id}/complete
 /api/workflows/{ticket_id}/audit
+/api/workflows/{ticket_id}/report
 ```
 
 Approval and completion are separate server calls. The approval route
@@ -52,6 +53,20 @@ API `404` and `409` responses are shown as connected server outcomes. They are
 not treated as proof that the API is offline and do not silently activate
 fixture behavior. Only transport unavailability selects the read-only fixture
 path.
+
+## Final report surface
+
+The incident page requests a report only after the live workflow reaches
+`resolved`, `escalated`, or `failed`. It renders the terminal outcome,
+diagnosis, cited evidence, remediation and exact approved payload, human
+approval details, fresh verification, operation-claim provenance, and stable
+audit references. It does not manufacture a report from fixture copy or from a
+client-side interpretation of the workflow.
+
+The download control serializes the validated API response as JSON entirely in
+the browser. It does not create a second server-side artifact or expose
+credentials. Non-terminal `409` responses remain visible as "not ready," and
+report integrity failures remain connected server errors.
 
 ## Local development
 
@@ -101,9 +116,10 @@ credential storage.
 ## Current limitations
 
 - Hosted fixture mode cannot reach a developer's local Python API.
-- The audit view is session-scoped in the in-memory demo.
-- Database-backed workflow mode remains deliberately unavailable with `503`;
-  the Compose frontend can inspect the API but cannot run durable workflows.
+- The audit view is session-scoped only in the process-local demo; database
+  mode persists its workflow and audit sources.
+- Database-backed workflows and final reports are available after migrations
+  are applied; stale or inconsistent durable state fails closed.
 - Security and evaluation pages report only deterministic measured results and
   label unavailable model/production claims.
 - Browser screenshots and visual-regression baselines are not yet published.

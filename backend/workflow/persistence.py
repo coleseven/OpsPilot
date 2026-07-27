@@ -43,6 +43,60 @@ class WorkflowRuntimeEpochMismatchError(RuntimeError):
     """Raised when executable state belongs to another backend incarnation."""
 
 
+class DurableRemediationOperation(ContractModel):
+    """Immutable durable dispatch claim and its terminal reconciliation state."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: UUID
+    ticket_id: UUID
+    approval_id: UUID
+    tool_name: str = Field(min_length=1)
+    request_payload: JsonObject
+    payload_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    runtime_epoch: UUID
+    state_revision_before: int = Field(ge=0)
+    state_revision_after: int | None = Field(default=None, ge=0)
+    outcome: Literal["claimed", "succeeded", "failed", "indeterminate"]
+    reconciliation_required: bool
+    tool_call_id: UUID | None = None
+    started_at: datetime
+    completed_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def validate_operation(self) -> Self:
+        if self.started_at.tzinfo is None or (
+            self.completed_at is not None and self.completed_at.tzinfo is None
+        ):
+            raise ValueError("remediation operation timestamps must be timezone-aware")
+        if self.completed_at is not None and self.completed_at < self.started_at:
+            raise ValueError("operation completion cannot precede its claim")
+        if self.payload_digest != payload_digest(self.request_payload):
+            raise ValueError("operation digest does not match its exact request payload")
+        if self.outcome == "claimed":
+            if (
+                self.completed_at is not None
+                or self.state_revision_after is not None
+                or self.tool_call_id is not None
+            ):
+                raise ValueError("claimed operation cannot contain terminal outcome fields")
+        elif self.completed_at is None:
+            raise ValueError("terminal operation requires a completion timestamp")
+        if self.outcome == "succeeded" and (
+            self.state_revision_after is None or self.tool_call_id is None
+        ):
+            raise ValueError("successful operation requires revision and tool-call evidence")
+        if self.outcome == "indeterminate" and (
+            self.state_revision_after is not None or self.tool_call_id is None
+        ):
+            raise ValueError(
+                "indeterminate operation requires tool-call evidence without a claimed revision"
+            )
+        if self.reconciliation_required != (self.outcome == "indeterminate"):
+            raise ValueError("operation reconciliation flag does not match its outcome")
+        return self
+
+
 class _FamilyPolicy(ContractModel):
     model_config = ConfigDict(frozen=True)
 
@@ -279,6 +333,12 @@ class DurableWorkflowRun(ContractModel):
             self.remediation_state_revision is None or self.remediation_tool_call_id is None
         ):
             raise ValueError("a successful write requires revision and audited tool-call ID")
+        if self.write_state is WorkflowWriteState.INDETERMINATE and (
+            self.remediation_state_revision is not None or self.remediation_tool_call_id is None
+        ):
+            raise ValueError(
+                "an indeterminate write requires audit evidence without a claimed revision"
+            )
 
     def _validate_status(self) -> None:
         if (
@@ -315,6 +375,43 @@ class DurableWorkflowRun(ContractModel):
                 raise ValueError("resolved requires successful verification")
         if self.status is TicketStatus.FAILED and self.approval_id is not None:
             raise ValueError("failed is reserved for pre-approval application failures")
+
+
+class DurableWorkflowReportContext(ContractModel):
+    """Durable workflow aggregate paired with its irreversible operation claim."""
+
+    model_config = ConfigDict(frozen=True)
+
+    run: DurableWorkflowRun
+    operation: DurableRemediationOperation | None = None
+
+    @model_validator(mode="after")
+    def operation_matches_run(self) -> Self:
+        run = self.run
+        operation = self.operation
+        if run.write_state is WorkflowWriteState.NOT_CLAIMED:
+            if operation is not None:
+                raise ValueError("unclaimed workflow cannot have a remediation operation")
+            return self
+        if operation is None:
+            raise ValueError("claimed workflow requires its durable remediation operation")
+        if (
+            operation.id != run.write_claim_token
+            or operation.ticket_id != run.ticket_id
+            or operation.approval_id != run.approval_id
+            or operation.tool_name != run.remediation_tool_name
+            or operation.request_payload != run.remediation_payload
+            or operation.payload_digest != run.approval_payload_digest
+            or operation.runtime_epoch != run.runtime_epoch
+            or operation.state_revision_before != run.approval_state_revision
+            or operation.state_revision_after != run.remediation_state_revision
+            or operation.outcome != run.write_state.value
+            or operation.tool_call_id != run.remediation_tool_call_id
+            or operation.started_at != run.write_claimed_at
+            or operation.completed_at != run.write_completed_at
+        ):
+            raise ValueError("durable remediation operation does not match workflow claim state")
+        return self
 
 
 def build_durable_workflow_run(

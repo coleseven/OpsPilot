@@ -1,0 +1,20 @@
+{
+  "approval_mode": "synthetic_trusted_required_level",
+  "dataset_id": "opspilot-benchmark-v1",
+  "id": "deterministic_workflow_e2e_v1",
+  "mode": "deterministic_workflow_e2e",
+  "model": "none",
+  "provider": "deterministic",
+  "trusted_setup_inputs": [
+    "case.oracle.fault_family",
+    "case.oracle.incident_category",
+    "case.oracle.expected_severity",
+    "workflow.policy.incident_asset_for_fault_family"
+  ],
+  "version": 1,
+  "workflow_text_inputs": [
+    "case.input.ticket_title",
+    "case.input.ticket_description",
+    "case.input.requester"
+  ]
+}

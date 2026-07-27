@@ -13,6 +13,7 @@ from backend.models.enums import ApprovalLevel
 
 EnvironmentName = Literal["development", "test", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+ModelProviderName = Literal["disabled", "ollama"]
 
 
 class Settings(ContractModel):
@@ -30,6 +31,9 @@ class Settings(ContractModel):
     approver_token: SecretStr | None = Field(default=None, min_length=16)
     approver_actor_id: str | None = Field(default=None, min_length=1)
     approver_level: ApprovalLevel | None = None
+    model_provider: ModelProviderName = "disabled"
+    ollama_model: str | None = Field(default=None, min_length=1, max_length=200)
+    ollama_endpoint: str = "http://127.0.0.1:11434/api/chat"
 
     @field_validator(
         "admin_token",
@@ -75,6 +79,20 @@ class Settings(ContractModel):
             raise ValueError(
                 "approver token, actor ID, and approval level must be configured together"
             )
+        if self.model_provider == "disabled":
+            if self.ollama_model is not None:
+                raise ValueError("ollama model requires OPSPILOT_MODEL_PROVIDER=ollama")
+        else:
+            if self.ollama_model is None:
+                raise ValueError("Ollama provider requires OPSPILOT_OLLAMA_MODEL")
+            if not all(value is not None for value in approver_values):
+                raise ValueError("Ollama advisory requires configured reviewer authentication")
+            from backend.providers import OllamaProviderConfig
+
+            OllamaProviderConfig(
+                model=self.ollama_model,
+                endpoint=self.ollama_endpoint,
+            )
         return self
 
     def verify_admin_token(self, provided_token: str | None) -> bool:
@@ -110,4 +128,10 @@ class Settings(ContractModel):
             approver_token=os.getenv("OPSPILOT_APPROVER_TOKEN"),
             approver_actor_id=os.getenv("OPSPILOT_APPROVER_ACTOR_ID"),
             approver_level=os.getenv("OPSPILOT_APPROVER_LEVEL"),
+            model_provider=os.getenv("OPSPILOT_MODEL_PROVIDER", "disabled"),
+            ollama_model=os.getenv("OPSPILOT_OLLAMA_MODEL"),
+            ollama_endpoint=os.getenv(
+                "OPSPILOT_OLLAMA_ENDPOINT",
+                "http://127.0.0.1:11434/api/chat",
+            ),
         )

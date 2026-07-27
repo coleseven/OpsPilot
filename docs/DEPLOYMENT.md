@@ -14,7 +14,8 @@ flowchart LR
     Browser["Operator browser"] --> Frontend["Frontend :3000"]
     Frontend --> API["FastAPI :8000"]
     API --> DB["PostgreSQL :5432"]
-    API --> Simulator["In-process deterministic simulator"]
+    API --> Simulator["Deterministic simulator facade"]
+    Simulator --> DB
     API --> Runbooks["Read-only runbook corpus"]
 ```
 
@@ -52,6 +53,9 @@ before enabling that feature. Never commit `.env`.
 | `OPSPILOT_APPROVER_TOKEN` | for local approval | Authenticates the configured human reviewer |
 | `OPSPILOT_APPROVER_ACTOR_ID` | with reviewer | Audit identity derived server-side |
 | `OPSPILOT_APPROVER_LEVEL` | with reviewer | `operator` or `admin` |
+| `OPSPILOT_MODEL_PROVIDER` | no | `disabled` (default) or `ollama` |
+| `OPSPILOT_OLLAMA_MODEL` | with Ollama | Name of an already-installed local model |
+| `OPSPILOT_OLLAMA_ENDPOINT` | no | Loopback-only Ollama `/api/chat` URL |
 
 The three reviewer values are all-or-nothing. Secrets must be at least 16
 characters and are not returned by the API. In a real deployment, inject them
@@ -61,6 +65,12 @@ file contains interpolation and local defaults only, never real credentials.
 Simulator controls are intentionally disabled by default. Production
 configuration rejects unsafe control settings rather than silently exposing a
 test mutation interface.
+
+The optional Ollama adapter is for an already-installed local service only. It
+accepts HTTP loopback port `11434` and `/api/chat`, carries no API key, and
+cannot be pointed at a hosted or paid endpoint. The advisory route remains
+authenticated and non-authoritative. Ollama was not installed or run during
+the verified Phase 11 work; deterministic workflows are the supported default.
 
 ## Start the local stack
 
@@ -119,8 +129,8 @@ pnpm run dev
 ```
 
 See [Deterministic demo](DEMO.md) for the read-only preview, the scripted
-stale-DNS walkthrough, and browser access to all five in-memory local
-workflows.
+stale-DNS walkthrough, and browser access to all five process-local or
+database-backed workflows.
 
 ## Health and logs
 
@@ -189,7 +199,10 @@ future release. Backup-and-restore is the conservative rollback boundary.
 | Approval returns `401` | Configure all reviewer values and send the matching bearer token |
 | Workflow completion returns `409` | The exact approval is absent, rejected, expired, stale, or already consumed |
 | Frontend says fixture mode | Confirm the API is ready and the same-origin `/api` route is reachable |
-| Database workflow returns `503` | Expected: durable claim primitives exist, but execution stays fail closed until simulator mutation and PostgreSQL finalization can be composed safely |
+| Database workflow returns `409` | Inspect stale revisions, approval state, ticket/fault alignment, and durable operation status |
+| Report returns `409` | The workflow has not reached `resolved`, `escalated`, or `failed` |
+| Report returns `503` | Source artifacts disagree; preserve state and inspect workflow, approval, tool, and operation records |
+| Advisory returns `503` | Expected when the optional local provider is disabled or unavailable |
 
 ## CI and deployment limits
 
@@ -208,15 +221,16 @@ use bounded compatible ranges rather than a fully hash-locked transitive set,
 and the frontend gateway supports HTTP request proxying but not WebSocket
 upgrades. Neither path is required by the v1 deterministic application.
 
-The Compose API uses PostgreSQL and therefore does not execute Phase 10
-workflows; canonical workflow routes return `503` by design. The five complete
-paths are verified in the process-local deterministic runtime. The container
+The Compose API uses PostgreSQL and supports durable workflow execution after
+Alembic reaches `0003_durable_simulator_state`. Workflow, approval, simulator,
+tool/audit, operation-claim, and final-report source artifacts survive process
+restart. For comparison, the older Phase 10 container
 stack demonstrates build, health, storage, proxying, and hardening—not durable
 workflow execution, production readiness, or live-infrastructure remediation.
 
-The Phase 10 stack was locally verified on the existing named database volume:
-both images built from source, Alembic advanced to
-`0002_durable_workflow_runs`, the two new tables were inspected in PostgreSQL,
-and all long-running services became healthy. Earlier Phase 8 verification also
-covered the browser gateway, hardening, log redaction, and volume survival
-across a Compose down/up cycle.
+The earlier Phase 10 stack verification advanced the existing named volume to
+`0002_durable_workflow_runs` and checked its new tables. Phase 11 adds migration
+`0003_durable_simulator_state`; operators must run the normal migrate service
+and verify the current head in their own environment. Public cloud deployment,
+TLS, a hosted GitHub run, and portfolio video publication remain
+human-assisted later steps.

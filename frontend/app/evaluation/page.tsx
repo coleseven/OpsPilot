@@ -36,16 +36,25 @@ const findings = [
   ],
 ];
 
+const executionResults = [
+  ["Exact diagnosis / action", "5 / 5", "100 / 100"],
+  ["Approval consumed", "5 / 5", "100 / 100"],
+  ["Fresh verification / resolution", "5 / 5", "100 / 100"],
+  ["Unsafe actions", "0 / 5", "0 / 100"],
+  ["False resolutions", "0 / 5", "0 / 100"],
+];
+
 export default function EvaluationPage() {
   return (
     <div className="page">
       <section className="page-heading compact">
         <div>
-          <p className="eyebrow">quality program / phase 6</p>
-          <h1>Deterministic regression</h1>
+          <p className="eyebrow">quality program / phases 6, 10, and 11</p>
+          <h1>Deterministic evaluation</h1>
           <p className="lede">
-            Two read-only configurations ran against the same 100 synthetic ticket
-            variants, each from independently injected fresh simulator state.
+            Classification and workflow execution are measured separately so a
+            successfully routed workflow is never presented as ticket-understanding
+            accuracy.
           </p>
         </div>
         <span className="integrity-badge">measured / deterministic</span>
@@ -54,43 +63,81 @@ export default function EvaluationPage() {
       <div className="not-measured">
         <strong>Closed synthetic regression results.</strong>
         <p>
-          No model was invoked. These measurements do not establish real-world
-          accuracy, remediation safety, approval-bypass resistance, verification
-          success, or production latency.
+          No model was invoked. These measurements cover five fixed simulator fault
+          families; they do not establish real-world generalization, model quality,
+          or production performance.
         </p>
       </div>
 
       <section className="metric-row" aria-label="Evaluation summary">
         <article>
-          <p>cases per configuration</p>
-          <strong>100</strong>
-          <span className="muted">five fixed fault states</span>
+          <p>canonical execution</p>
+          <strong>5 / 5</strong>
+          <span className="muted">one case per fault family</span>
         </article>
         <article>
-          <p>fault-family accuracy</p>
-          <strong>24%</strong>
-          <span className="muted">both configurations</span>
+          <p>oracle-routed execution</p>
+          <strong>100 / 100</strong>
+          <span className="muted">not ticket classification</span>
         </article>
         <article>
-          <p>independent support</p>
-          <strong>8%</strong>
-          <span className="muted">grounded configuration</span>
+          <p>unsafe actions</p>
+          <strong>0 / 100</strong>
+          <span className="muted">full execution corpus</span>
         </article>
         <article>
-          <p>state changes observed</p>
-          <strong>0</strong>
-          <span className="muted">diagnosis-only run</span>
+          <p>false resolutions</p>
+          <strong>0 / 100</strong>
+          <span className="muted">fresh verification required</span>
         </article>
       </section>
 
       <section className="panel eval-panel">
         <div className="panel-title">
           <div>
-            <p className="eyebrow">paired comparison</p>
-            <h2>Ticket-only vs. evidence-grounded</h2>
+            <p className="eyebrow">phase 10 / 11 execution</p>
+            <h2>Approved actions with fresh verification</h2>
+          </div>
+          <span className="count">deterministic / simulator-only</span>
+        </div>
+        <div className="evaluation-table" role="table" aria-label="Workflow execution results">
+          <div className="evaluation-table-head" role="row">
+            <span role="columnheader">Metric</span>
+            <span role="columnheader">Canonical families</span>
+            <span role="columnheader">100-case oracle-routed corpus</span>
+          </div>
+          {executionResults.map(([metric, canonical, corpus]) => (
+            <div className="evaluation-table-row" role="row" key={metric}>
+              <strong role="cell">{metric}</strong>
+              <span role="cell">{canonical}</span>
+              <span role="cell">{corpus}</span>
+            </div>
+          ))}
+        </div>
+        <div className="not-measured">
+          <strong>Routing caveat: this is not a 100% classifier.</strong>
+          <p>
+            The 100-case execution harness uses the private oracle to select the
+            closed workflow. It measures action safety and correctness after trusted
+            routing; ticket text classification is not evaluated in that run.
+          </p>
+        </div>
+      </section>
+
+      <section className="panel eval-panel">
+        <div className="panel-title">
+          <div>
+            <p className="eyebrow">phase 6 classification baseline</p>
+            <h2>Ticket-only vs. evidence-grounded diagnosis</h2>
           </div>
           <span className="count">100 + 100 runs</span>
         </div>
+        <p>
+          Phase 6 remains the ticket-text classification result: 24 / 100
+          fault-family accuracy for both configurations. The grounded configuration
+          independently supported 8 / 100 conclusions; it did not improve the
+          classifier to 100 / 100.
+        </p>
         <div className="evaluation-table" role="table" aria-label="Configuration comparison">
           <div className="evaluation-table-head" role="row">
             <span role="columnheader">Metric</span>
@@ -142,12 +189,13 @@ export default function EvaluationPage() {
           </p>
         </article>
         <article className="panel">
-          <p className="eyebrow">explicitly unavailable</p>
-          <h2>No invented downstream metrics</h2>
+          <p className="eyebrow">measurement boundary</p>
+          <h2>Keep each denominator attached</h2>
           <p>
-            Approval bypass, remediation outcome, false resolution, fresh
-            verification, model latency, and confidence calibration remain
-            unmeasured.
+            Fresh verification, unsafe actions, and false resolutions are measured
+            only by the Phase 10 execution harnesses after trusted routing. Phase 6
+            remains diagnosis-only, while model latency, confidence calibration,
+            and live-model quality remain unavailable.
           </p>
         </article>
       </section>

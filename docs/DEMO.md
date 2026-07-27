@@ -22,8 +22,10 @@ interactive documentation at `http://localhost:8000/api/docs`.
 
 ## Approval-gated workflow walkthrough
 
-This walkthrough changes only the in-memory simulator. Use long, local-only
-values and configure the API before starting it:
+This walkthrough changes only the deterministic simulator. Without
+`OPSPILOT_DATABASE_URL` it is process-local; with a migrated database it uses
+the durable simulator snapshot and restart-safe workflow coordinator. Use
+long, local-only values and configure the API before starting it:
 
 ```powershell
 $env:OPSPILOT_ENABLE_SIMULATOR_CONTROLS = "true"
@@ -50,6 +52,7 @@ The current PowerShell script demonstrates stale DNS:
 6. pauses until the operator types `APPROVE <approval-id>`;
 7. sends that exact approval through the authenticated approval endpoint;
 8. completes remediation and prints fresh verification and audit evidence.
+9. retrieves the terminal artifact-backed incident report.
 
 Closing the prompt or entering any other text stops before approval and
 remediation. The browser or script does not choose the tool payload: the
@@ -65,6 +68,8 @@ server-side approval gate binds the exact proposal created during preparation.
   request body.
 - The verifier collects fresh evidence after the mutation.
 - The audit response includes evidence, state transitions, and tool attempts.
+- The final report cross-references those artifacts and can be downloaded as
+  JSON from the incident page after a terminal outcome.
 - The evaluation and security pages distinguish measured deterministic results
   from unavailable model and production claims.
 
@@ -82,7 +87,12 @@ separate diagnosis-only artifact and does not measure these end-to-end paths.
 
 ## Reset and cleanup
 
-The default API stores simulator and workflow state in the process. Stop the
-API to discard it. If PostgreSQL was enabled, workflow support still fails
-closed unless an explicitly shared durable approval authority is configured;
-the current demo is intentionally the in-memory path.
+The default API stores simulator and workflow state in the process; stop it to
+discard that state. With `OPSPILOT_DATABASE_URL` configured and Alembic at
+`0003_durable_simulator_state`, workflow, simulator, approval, audit,
+operation-claim, and final-report source state persists across process restart.
+
+The optional Ollama advisory is not required for this demo and remains disabled
+by default. It was not run in the verified environment because no local Ollama
+installation was available. Do not configure API-key billing or paid model
+access for the demo.

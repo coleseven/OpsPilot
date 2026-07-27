@@ -3,11 +3,13 @@
 from .approvals import SQLAlchemyApprovalStore
 from .audit import SQLAlchemyToolCallAuditSink
 from .base import Base
+from .durable_workflows import SQLAlchemyDurableWorkflowService
 from .models import (
     ApprovalRecord,
     AssetRecord,
     AuditEventRecord,
     RemediationOperationRecord,
+    SimulatorStateRecord,
     TicketRecord,
     ToolCallRecord,
     WorkflowRunRecord,
@@ -26,6 +28,11 @@ from .session import (
     create_all,
     create_engine_and_session_factory,
     session_scope,
+)
+from .simulator_state import (
+    SimulatorStateConflictError,
+    SQLAlchemySimulatorService,
+    SQLAlchemySimulatorStateRepository,
 )
 from .workflow import (
     SQLAlchemyWorkflowStateRepository,
@@ -52,12 +59,17 @@ __all__ = [
     "SQLAlchemyApprovalStore",
     "SQLAlchemyAssetRepository",
     "SQLAlchemyAuditRepository",
+    "SQLAlchemyDurableWorkflowService",
+    "SQLAlchemySimulatorService",
+    "SQLAlchemySimulatorStateRepository",
     "SQLAlchemyTicketRepository",
     "SQLAlchemyTicketService",
     "SQLAlchemyToolCallAuditSink",
     "SQLAlchemyWorkflowRunRepository",
     "SQLAlchemyWorkflowStateRepository",
     "SessionFactory",
+    "SimulatorStateConflictError",
+    "SimulatorStateRecord",
     "TicketRecord",
     "ToolCallRecord",
     "WorkflowRunClaimError",

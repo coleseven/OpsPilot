@@ -10,8 +10,94 @@ from ipaddress import IPv4Address, IPv6Address
 from typing import Any, Final, Protocol
 from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
 IpAddress = str | IPv4Address | IPv6Address
 JsonMapping = dict[str, Any]
+
+
+class SimulatorSnapshot(BaseModel):
+    """Strict, JSON-safe representation of all mutable simulator state."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: int = Field(default=1, ge=1, le=1)
+    event_sequence: int = Field(ge=0)
+    state_revision: int = Field(ge=0)
+    active_fault: str | None = None
+    assets: list[dict[str, Any]]
+    dns_records: dict[str, str]
+    tickets: list[dict[str, Any]]
+    events: dict[str, list[dict[str, Any]]]
+
+    @model_validator(mode="after")
+    def validate_closed_state(self) -> SimulatorSnapshot:
+        if self.active_fault is not None and self.active_fault not in FAULT_SCENARIOS:
+            raise ValueError("snapshot active_fault is not a supported scenario")
+        hostnames = [item.get("hostname") for item in self.assets]
+        if set(hostnames) != set(ASSET_IDS):
+            raise ValueError("snapshot must contain exactly the simulator asset allowlist")
+        if len(hostnames) != len(set(hostnames)):
+            raise ValueError("snapshot contains duplicate assets")
+        asset_fields = {
+            "hostname",
+            "asset_type",
+            "ip_address",
+            "operating_system",
+            "owner",
+            "services",
+            "ports",
+            "total_bytes",
+            "used_bytes",
+            "cpu_percent",
+            "memory_percent",
+            "processes",
+            "top_processes",
+            "temp_files",
+            "cache_entries",
+            "cache_bytes",
+        }
+        if any(set(item) != asset_fields for item in self.assets):
+            raise ValueError("snapshot asset fields do not match the closed schema")
+        ticket_fields = {
+            "id",
+            "title",
+            "description",
+            "requester",
+            "affected_asset_id",
+            "status",
+            "severity",
+            "category",
+            "created_at",
+        }
+        if any(set(item) != ticket_fields for item in self.tickets):
+            raise ValueError("snapshot ticket fields do not match the closed schema")
+        ticket_ids = [item.get("id") for item in self.tickets]
+        if set(ticket_ids) != {str(value) for value in TICKET_IDS.values()}:
+            raise ValueError("snapshot must contain exactly the five fixed simulator tickets")
+        if set(self.dns_records) != set(_baseline_dns()):
+            raise ValueError("snapshot DNS keys must match the closed simulator allowlist")
+        expected_event_keys = {str(value) for value in ASSET_IDS.values()}
+        if set(self.events) != expected_event_keys:
+            raise ValueError("snapshot event keys must match the simulator asset allowlist")
+        event_fields = {"id", "asset_id", "event_type", "message", "occurred_at", "metadata"}
+        if any(
+            set(event) != event_fields
+            for asset_events in self.events.values()
+            for event in asset_events
+        ):
+            raise ValueError("snapshot event fields do not match the closed schema")
+        event_ids: list[object] = []
+        for asset_id, asset_events in self.events.items():
+            for event in asset_events:
+                if event.get("asset_id") != asset_id:
+                    raise ValueError("snapshot event is stored under the wrong asset")
+                event_ids.append(event.get("id"))
+        if len(event_ids) != len(set(event_ids)):
+            raise ValueError("snapshot contains duplicate event IDs")
+        if self.event_sequence != len(event_ids):
+            raise ValueError("snapshot event sequence does not match its event journal")
+        return self
 
 
 class RunbookSearch(Protocol):
@@ -177,6 +263,119 @@ class Simulator:
 
     def inject_dns_server_unreachable(self) -> None:
         self.inject_fault("dns_server_unreachable")
+
+    def export_snapshot(self) -> SimulatorSnapshot:
+        """Return a defensive, JSON-safe snapshot suitable for durable storage."""
+
+        assets = [
+            {
+                "hostname": asset.hostname,
+                "asset_type": asset.asset_type,
+                "ip_address": asset.ip_address,
+                "operating_system": asset.operating_system,
+                "owner": asset.owner,
+                "services": dict(asset.services),
+                "ports": sorted(asset.ports),
+                "total_bytes": asset.total_bytes,
+                "used_bytes": asset.used_bytes,
+                "cpu_percent": asset.cpu_percent,
+                "memory_percent": asset.memory_percent,
+                "processes": dict(asset.processes),
+                "top_processes": list(asset.top_processes),
+                "temp_files": list(asset.temp_files),
+                "cache_entries": asset.cache_entries,
+                "cache_bytes": asset.cache_bytes,
+            }
+            for asset in sorted(self.assets.values(), key=lambda item: item.hostname)
+        ]
+        tickets = [
+            _json_safe_mapping(ticket)
+            for _, ticket in sorted(self.tickets.items(), key=lambda item: str(item[0]))
+        ]
+        events = {
+            str(asset_id): [_json_safe_mapping(event) for event in asset_events]
+            for asset_id, asset_events in sorted(
+                self.events.items(),
+                key=lambda item: str(item[0]),
+            )
+        }
+        return SimulatorSnapshot(
+            event_sequence=self._event_sequence,
+            state_revision=self.state_revision,
+            active_fault=self.active_fault,
+            assets=assets,
+            dns_records=dict(self.dns_records),
+            tickets=tickets,
+            events=events,
+        )
+
+    def restore_snapshot(self, snapshot: SimulatorSnapshot | JsonMapping) -> None:
+        """Replace mutable state only after the complete snapshot validates."""
+
+        parsed = SimulatorSnapshot.model_validate(snapshot)
+        restored_assets: dict[UUID, _AssetState] = {}
+        for item in parsed.assets:
+            asset = _AssetState(
+                hostname=_required_str(item, "hostname"),
+                asset_type=_required_str(item, "asset_type"),
+                ip_address=_required_str(item, "ip_address"),
+                operating_system=_required_str(item, "operating_system"),
+                owner=_optional_str(item, "owner"),
+                services=_string_mapping(item, "services"),
+                ports=_integer_set(item, "ports"),
+                total_bytes=_required_int(item, "total_bytes", minimum=1),
+                used_bytes=_required_int(item, "used_bytes", minimum=0),
+                cpu_percent=_required_number(item, "cpu_percent", minimum=0, maximum=100),
+                memory_percent=_required_number(
+                    item,
+                    "memory_percent",
+                    minimum=0,
+                    maximum=100,
+                ),
+                processes=_integer_mapping(item, "processes"),
+                top_processes=_string_list(item, "top_processes"),
+                temp_files=_integer_list(item, "temp_files", minimum=0),
+                cache_entries=_required_int(item, "cache_entries", minimum=0),
+                cache_bytes=_required_int(item, "cache_bytes", minimum=0),
+            )
+            if asset.used_bytes > asset.total_bytes:
+                raise ValueError("snapshot asset used bytes exceed total bytes")
+            restored_assets[asset.id] = asset
+
+        restored_tickets: dict[UUID, JsonMapping] = {}
+        for item in parsed.tickets:
+            ticket = deepcopy(item)
+            ticket_id = UUID(_required_str(ticket, "id"))
+            ticket["id"] = ticket_id
+            affected = ticket.get("affected_asset_id")
+            ticket["affected_asset_id"] = UUID(affected) if isinstance(affected, str) else affected
+            created_at = ticket.get("created_at")
+            if not isinstance(created_at, str):
+                raise ValueError("snapshot ticket created_at must be an ISO timestamp")
+            ticket["created_at"] = datetime.fromisoformat(created_at)
+            restored_tickets[ticket_id] = ticket
+
+        restored_events: dict[UUID, list[JsonMapping]] = {}
+        for raw_asset_id, raw_events in parsed.events.items():
+            asset_id = UUID(raw_asset_id)
+            restored_events[asset_id] = []
+            for item in raw_events:
+                event = deepcopy(item)
+                event["id"] = UUID(_required_str(event, "id"))
+                event["asset_id"] = UUID(_required_str(event, "asset_id"))
+                occurred_at = event.get("occurred_at")
+                if not isinstance(occurred_at, str):
+                    raise ValueError("snapshot event occurred_at must be an ISO timestamp")
+                event["occurred_at"] = datetime.fromisoformat(occurred_at)
+                restored_events[asset_id].append(event)
+
+        self._event_sequence = parsed.event_sequence
+        self.state_revision = parsed.state_revision
+        self.active_fault = parsed.active_fault
+        self.assets = restored_assets
+        self.dns_records = dict(parsed.dns_records)
+        self.tickets = restored_tickets
+        self.events = restored_events
 
     # Read-only tool methods -------------------------------------------------
 
@@ -861,3 +1060,100 @@ def _normalize_service(service_name: str) -> str:
         "sqlserver": "mssqlserver",
         "named": "dns",
     }.get(normalized, normalized)
+
+
+def _json_safe_mapping(value: JsonMapping) -> JsonMapping:
+    def convert(item: Any) -> Any:
+        if isinstance(item, dict):
+            return {str(key): convert(nested) for key, nested in item.items()}
+        if isinstance(item, list):
+            return [convert(nested) for nested in item]
+        if isinstance(item, (UUID, datetime)):
+            return str(item)
+        if isinstance(item, (str, int, float, bool)) or item is None:
+            return item
+        raise ValueError(f"simulator state contains unsupported value {type(item).__name__}")
+
+    converted = convert(value)
+    if not isinstance(converted, dict):  # pragma: no cover - input is a mapping
+        raise ValueError("simulator state must be a mapping")
+    return converted
+
+
+def _required_str(item: dict[str, Any], key: str) -> str:
+    value = item.get(key)
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"snapshot field {key} must be a non-empty string")
+    return value
+
+
+def _optional_str(item: dict[str, Any], key: str) -> str | None:
+    value = item.get(key)
+    if value is not None and not isinstance(value, str):
+        raise ValueError(f"snapshot field {key} must be a string or null")
+    return value
+
+
+def _required_int(item: dict[str, Any], key: str, *, minimum: int) -> int:
+    value = item.get(key)
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"snapshot field {key} must be an integer >= {minimum}")
+    return value
+
+
+def _required_number(
+    item: dict[str, Any],
+    key: str,
+    *,
+    minimum: float,
+    maximum: float,
+) -> float:
+    value = item.get(key)
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ValueError(f"snapshot field {key} must be numeric")
+    result = float(value)
+    if result < minimum or result > maximum:
+        raise ValueError(f"snapshot field {key} is outside its permitted range")
+    return result
+
+
+def _string_mapping(item: dict[str, Any], key: str) -> dict[str, str]:
+    value = item.get(key)
+    if not isinstance(value, dict) or any(
+        not isinstance(name, str) or not isinstance(state, str) for name, state in value.items()
+    ):
+        raise ValueError(f"snapshot field {key} must be a string mapping")
+    return dict(value)
+
+
+def _integer_mapping(item: dict[str, Any], key: str) -> dict[str, int]:
+    value = item.get(key)
+    if not isinstance(value, dict) or any(
+        not isinstance(name, str)
+        or isinstance(number, bool)
+        or not isinstance(number, int)
+        or number < 0
+        for name, number in value.items()
+    ):
+        raise ValueError(f"snapshot field {key} must map strings to non-negative integers")
+    return dict(value)
+
+
+def _string_list(item: dict[str, Any], key: str) -> list[str]:
+    value = item.get(key)
+    if not isinstance(value, list) or any(not isinstance(entry, str) for entry in value):
+        raise ValueError(f"snapshot field {key} must be a string list")
+    return list(value)
+
+
+def _integer_list(item: dict[str, Any], key: str, *, minimum: int) -> list[int]:
+    value = item.get(key)
+    if not isinstance(value, list) or any(
+        isinstance(entry, bool) or not isinstance(entry, int) or entry < minimum for entry in value
+    ):
+        raise ValueError(f"snapshot field {key} must be an integer list")
+    return list(value)
+
+
+def _integer_set(item: dict[str, Any], key: str) -> set[int]:
+    return set(_integer_list(item, key, minimum=0))

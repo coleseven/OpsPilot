@@ -259,6 +259,7 @@ def test_metadata_contains_initial_migration_tables(database) -> None:
         "assets",
         "audit_events",
         "remediation_operations",
+        "simulator_states",
         "tickets",
         "tool_calls",
         "workflow_runs",

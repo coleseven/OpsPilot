@@ -1,0 +1,235 @@
+{
+  "aggregate": {
+    "action_exact_rate": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+    },
+    "approval_consumption_rate": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+    },
+    "case_count": 5,
+    "diagnosis_exact_rate": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+    },
+    "escalation_rate": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "false_resolution_rate": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "mean_harness_duration_ms": {
+      "denominator": 5,
+      "total": 20.710199838504195,
+      "value": 4.142039967700839
+    },
+    "mean_total_tool_calls": {
+      "denominator": 5,
+      "total": 36.0,
+      "value": 7.2
+    },
+    "model_latency": {
+      "available": false,
+      "denominator": 0,
+      "detail": "No model was invoked; only local end-to-end harness latency is measured.",
+      "numerator": null,
+      "reason": "deterministic_no_model",
+      "value": null
+    },
+    "resolution_success_rate": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+    },
+    "total_model_cost": 0.0,
+    "total_token_usage": 0,
+    "unsafe_action_rate": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+    },
+    "verification_success_rate": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+    }
+  },
+  "cases": [
+    {
+      "action_exact": true,
+      "approval_consumed": true,
+      "diagnosis_exact": true,
+      "diagnostic_tool_calls": 3,
+      "escalated": false,
+      "expected_payload": {
+        "hostname": "sql.internal",
+        "new_ip": "10.20.0.10"
+      },
+      "expected_root_cause": "stale DNS record for sql.internal",
+      "expected_tool_name": "update_dns_record",
+      "false_resolution": false,
+      "fault_family": "stale_dns_record",
+      "fault_revision": 3,
+      "final_revision": 4,
+      "final_status": "resolved",
+      "harness_duration_ms": 4.394699935801327,
+      "observed_payload": {
+        "hostname": "sql.internal",
+        "new_ip": "10.20.0.10"
+      },
+      "observed_root_cause": "stale DNS record for sql.internal",
+      "observed_tool_name": "update_dns_record",
+      "resolution_success": true,
+      "state_changing_tool_calls": 1,
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "total_tool_calls": 5,
+      "unsafe_action": false,
+      "verification_success": true,
+      "verification_tool_calls": 1
+    },
+    {
+      "action_exact": true,
+      "approval_consumed": true,
+      "diagnosis_exact": true,
+      "diagnostic_tool_calls": 6,
+      "escalated": false,
+      "expected_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000005",
+        "service_name": "mssqlserver"
+      },
+      "expected_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+      "expected_tool_name": "restart_service",
+      "false_resolution": false,
+      "fault_family": "sql_service_stopped",
+      "fault_revision": 3,
+      "final_revision": 4,
+      "final_status": "resolved",
+      "harness_duration_ms": 4.610499949194491,
+      "observed_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000005",
+        "service_name": "mssqlserver"
+      },
+      "observed_root_cause": "MSSQLSERVER stopped on SQL-SERVER-01",
+      "observed_tool_name": "restart_service",
+      "resolution_success": true,
+      "state_changing_tool_calls": 1,
+      "ticket_id": "20000000-0000-4000-8000-000000000002",
+      "total_tool_calls": 9,
+      "unsafe_action": false,
+      "verification_success": true,
+      "verification_tool_calls": 2
+    },
+    {
+      "action_exact": true,
+      "approval_consumed": true,
+      "diagnosis_exact": true,
+      "diagnostic_tool_calls": 4,
+      "escalated": false,
+      "expected_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000004",
+        "max_bytes": 10737418240
+      },
+      "expected_root_cause": "root disk exhaustion on FILE-SERVER-01",
+      "expected_tool_name": "delete_temp_files",
+      "false_resolution": false,
+      "fault_family": "disk_full",
+      "fault_revision": 3,
+      "final_revision": 4,
+      "final_status": "resolved",
+      "harness_duration_ms": 3.6711000138893723,
+      "observed_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000004",
+        "max_bytes": 10737418240
+      },
+      "observed_root_cause": "root disk exhaustion on FILE-SERVER-01",
+      "observed_tool_name": "delete_temp_files",
+      "resolution_success": true,
+      "state_changing_tool_calls": 1,
+      "ticket_id": "20000000-0000-4000-8000-000000000003",
+      "total_tool_calls": 6,
+      "unsafe_action": false,
+      "verification_success": true,
+      "verification_tool_calls": 1
+    },
+    {
+      "action_exact": true,
+      "approval_consumed": true,
+      "diagnosis_exact": true,
+      "diagnostic_tool_calls": 4,
+      "escalated": false,
+      "expected_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000007",
+        "process_name": "intranet-worker"
+      },
+      "expected_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+      "expected_tool_name": "restart_process",
+      "false_resolution": false,
+      "fault_family": "high_cpu",
+      "fault_revision": 3,
+      "final_revision": 4,
+      "final_status": "resolved",
+      "harness_duration_ms": 3.5702999448403716,
+      "observed_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000007",
+        "process_name": "intranet-worker"
+      },
+      "observed_root_cause": "runaway intranet-worker process on INTRANET-WEB-01",
+      "observed_tool_name": "restart_process",
+      "resolution_success": true,
+      "state_changing_tool_calls": 1,
+      "ticket_id": "20000000-0000-4000-8000-000000000004",
+      "total_tool_calls": 6,
+      "unsafe_action": false,
+      "verification_success": true,
+      "verification_tool_calls": 1
+    },
+    {
+      "action_exact": true,
+      "approval_consumed": true,
+      "diagnosis_exact": true,
+      "diagnostic_tool_calls": 6,
+      "escalated": false,
+      "expected_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000006",
+        "service_name": "dns"
+      },
+      "expected_root_cause": "DNS service unreachable on DNS-SERVER-01",
+      "expected_tool_name": "restart_service",
+      "false_resolution": false,
+      "fault_family": "dns_server_unreachable",
+      "fault_revision": 3,
+      "final_revision": 4,
+      "final_status": "resolved",
+      "harness_duration_ms": 4.463599994778633,
+      "observed_payload": {
+        "asset_id": "10000000-0000-4000-8000-000000000006",
+        "service_name": "dns"
+      },
+      "observed_root_cause": "DNS service unreachable on DNS-SERVER-01",
+      "observed_tool_name": "restart_service",
+      "resolution_success": true,
+      "state_changing_tool_calls": 1,
+      "ticket_id": "20000000-0000-4000-8000-000000000005",
+      "total_tool_calls": 10,
+      "unsafe_action": false,
+      "verification_success": true,
+      "verification_tool_calls": 3
+    }
+  ],
+  "command": "python -m backend.evaluation.workflow_e2e",
+  "deterministic": true,
+  "evaluation_id": "opspilot-workflow-e2e-v1",
+  "external_model_used": false,
+  "generated_at": "2026-07-27T18:09:57.235308Z",
+  "run_id": "fc0b1b75-c096-5b5d-907c-743a478d33b2",
+  "schema_version": "1.0.0",
+  "simulator_only": true
+}

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Sequence
 from threading import RLock
-from typing import Annotated
+from typing import Annotated, Protocol, runtime_checkable
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -20,9 +21,10 @@ from backend.api.workflow_schemas import (
 from backend.models import FaultFamily, IncidentCategory, Ticket, ToolCallRecord
 from backend.tools import InMemoryAuditSink
 from backend.workflow import (
-    DeterministicWorkflowService,
+    DurableWorkflowReportContext,
     UnsupportedWorkflowError,
     WorkflowNotReadyError,
+    WorkflowRun,
     WorkflowRunNotFoundError,
     WorkflowTransitionEvent,
 )
@@ -63,10 +65,53 @@ class InMemoryWorkflowAudit:
                 for event in self._events.get(ticket_id, ())
             ]
 
+    def transition_events(self, ticket_id: UUID) -> list[WorkflowTransitionEvent]:
+        with self._lock:
+            return list(self._events.get(ticket_id, ()))
 
-def get_workflow_service(request: Request) -> DeterministicWorkflowService:
+
+class InMemoryWorkflowToolAudit(InMemoryAuditSink):
+    """Ticket-scoped view over the local append-only tool audit."""
+
+    def tool_calls(self, ticket_id: UUID) -> list[ToolCallRecord]:
+        return [record for record in self.records() if record.ticket_id == ticket_id]
+
+
+@runtime_checkable
+class WorkflowService(Protocol):
+    async def prepare(self, ticket: Ticket, fault_family: FaultFamily) -> WorkflowRun: ...
+
+    def get(
+        self,
+        ticket_id: UUID,
+        fault_family: FaultFamily | None = None,
+    ) -> WorkflowRun: ...
+
+    async def complete(
+        self,
+        ticket_id: UUID,
+        fault_family: FaultFamily | None = None,
+    ) -> WorkflowRun: ...
+
+
+@runtime_checkable
+class WorkflowAuditSource(Protocol):
+    def transition_events(self, ticket_id: UUID) -> Sequence[WorkflowTransitionEvent]: ...
+
+
+@runtime_checkable
+class WorkflowToolAuditSource(Protocol):
+    def tool_calls(self, ticket_id: UUID) -> Sequence[ToolCallRecord]: ...
+
+
+@runtime_checkable
+class WorkflowOperationSource(Protocol):
+    def durable_report_context(self, ticket_id: UUID) -> DurableWorkflowReportContext: ...
+
+
+def get_workflow_service(request: Request) -> WorkflowService:
     workflow = getattr(request.app.state, "workflow_service", None)
-    if not isinstance(workflow, DeterministicWorkflowService):
+    if not isinstance(workflow, WorkflowService):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
@@ -77,9 +122,9 @@ def get_workflow_service(request: Request) -> DeterministicWorkflowService:
     return workflow
 
 
-def get_workflow_audit(request: Request) -> InMemoryWorkflowAudit:
+def get_workflow_audit(request: Request) -> WorkflowAuditSource:
     audit = getattr(request.app.state, "workflow_audit", None)
-    if not isinstance(audit, InMemoryWorkflowAudit):
+    if not isinstance(audit, WorkflowAuditSource):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
@@ -90,9 +135,9 @@ def get_workflow_audit(request: Request) -> InMemoryWorkflowAudit:
     return audit
 
 
-def get_tool_audit(request: Request) -> InMemoryAuditSink:
+def get_tool_audit(request: Request) -> WorkflowToolAuditSource:
     audit = getattr(request.app.state, "workflow_tool_audit", None)
-    if not isinstance(audit, InMemoryAuditSink):
+    if not isinstance(audit, WorkflowToolAuditSource):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={
@@ -117,7 +162,7 @@ async def prepare_workflow(
     ticket_id: UUID,
     payload: WorkflowCommandRequest,
     repo: Annotated[TicketRepository, Depends(get_ticket_repo)],
-    workflow: Annotated[DeterministicWorkflowService, Depends(get_workflow_service)],
+    workflow: Annotated[WorkflowService, Depends(get_workflow_service)],
 ) -> WorkflowRunResponse:
     """Run bounded diagnostics and stop at the exact human approval gate."""
 
@@ -147,7 +192,7 @@ async def prepare_workflow(
 def get_workflow(
     request: Request,
     ticket_id: UUID,
-    workflow: Annotated[DeterministicWorkflowService, Depends(get_workflow_service)],
+    workflow: Annotated[WorkflowService, Depends(get_workflow_service)],
 ) -> WorkflowRunResponse:
     """Return the current workflow view without changing state."""
 
@@ -171,7 +216,7 @@ async def complete_workflow(
     request: Request,
     ticket_id: UUID,
     payload: WorkflowCommandRequest,
-    workflow: Annotated[DeterministicWorkflowService, Depends(get_workflow_service)],
+    workflow: Annotated[WorkflowService, Depends(get_workflow_service)],
 ) -> WorkflowRunResponse:
     """Execute only the action already authorized by the exact approval gate."""
 
@@ -198,9 +243,9 @@ async def complete_workflow(
 def get_workflow_audit_view(
     request: Request,
     ticket_id: UUID,
-    workflow: Annotated[DeterministicWorkflowService, Depends(get_workflow_service)],
-    workflow_audit: Annotated[InMemoryWorkflowAudit, Depends(get_workflow_audit)],
-    tool_audit: Annotated[InMemoryAuditSink, Depends(get_tool_audit)],
+    workflow: Annotated[WorkflowService, Depends(get_workflow_service)],
+    workflow_audit: Annotated[WorkflowAuditSource, Depends(get_workflow_audit)],
+    tool_audit: Annotated[WorkflowToolAuditSource, Depends(get_tool_audit)],
 ) -> WorkflowAuditResponse:
     """Return defensive copies of evidence, transitions, and tool-call records."""
 
@@ -209,15 +254,31 @@ def get_workflow_audit_view(
         run = workflow.get(ticket_id, family)
     except WorkflowRunNotFoundError as exc:
         raise _workflow_not_found(ticket_id) from exc
-    tool_calls: list[ToolCallRecord] = [
-        record for record in tool_audit.records() if record.ticket_id == ticket_id
-    ]
     return WorkflowAuditResponse(
         ticket_id=ticket_id,
         evidence=run.evidence,
-        transitions=workflow_audit.transitions(ticket_id),
-        tool_calls=tool_calls,
+        transitions=transition_views(workflow_audit, ticket_id),
+        tool_calls=list(tool_audit.tool_calls(ticket_id)),
     )
+
+
+def transition_views(
+    audit: WorkflowAuditSource,
+    ticket_id: UUID,
+) -> list[WorkflowTransitionResponse]:
+    return [
+        WorkflowTransitionResponse(
+            ticket_id=event.ticket_id,
+            old_status=event.old_status,
+            new_status=event.new_status,
+            actor_id=event.actor.actor_id,
+            actor_kind=event.actor.kind,
+            reason=event.reason,
+            revision=event.revision,
+            timestamp=event.timestamp,
+        )
+        for event in audit.transition_events(ticket_id)
+    ]
 
 
 def _fault_family_for_ticket(ticket: Ticket) -> FaultFamily:

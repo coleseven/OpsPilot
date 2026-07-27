@@ -53,17 +53,15 @@ Report failures honestly and include the exact command used.
 
 ## Current phase
 
-Phase 0 foundation, Phase 1 deterministic simulator/tool gateway, Phase 2
-backend API/persistence, and the Phase 3 deterministic stale-DNS workflow are
-implemented. Phase 4 deterministic, citation-backed runbook retrieval is also
-implemented. Phase 5 provides the browser operations console and safe workflow
-API surface. Phase 6 provides the deterministic 100-case evaluation harness,
-paired read-only configurations, independent evidence scoring, and reproducible
-result artifacts. Phase 7 provides deterministic approval-bypass and
-prompt-injection boundary suites, provider-output failure handling, bounded
-asynchronous timeouts, retry limits, and indeterminate write-outcome auditing.
-Phase 8 adds production-safe configuration and request observability, distinct
-health semantics, non-root containers, a health-ordered local Compose stack,
-continuous-integration gates, and deployment/demo operations documentation.
-Additional fault workflows, concrete model-provider adapters, and public cloud
-deployment remain future work unless explicitly assigned.
+Phase 11 technical implementation is complete for the five v1 fault families.
+The repository includes deterministic workflows, retrieval, browser UI,
+evaluation and security suites, restart-safe PostgreSQL simulator/workflow
+execution, exact approval-bound operation claims, fresh verification, and
+artifact-backed final incident reports. An optional reviewer-authenticated
+Ollama advisory is localhost-only, disabled by default, and non-authoritative;
+deterministic operation remains the supported default.
+
+Do not claim public deployment or live-model quality. The local Ollama adapter
+has contract tests but was not exercised against an installed model. GitHub
+publication, hosted CI inspection, public deployment, recorded demo, and
+resume/portfolio updates are the remaining human-assisted handoff work.

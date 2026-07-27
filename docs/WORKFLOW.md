@@ -2,9 +2,10 @@
 
 ## Implemented scope
 
-Phase 9 implements five local deterministic incident workflows without a model
-call. Phase 10 adds the durable aggregate and irreversible dispatch-claim
-foundation needed to make those workflows restart-safe:
+Phase 9 implements five deterministic incident workflows without a model call.
+Phases 10 and 11 add the durable aggregate, irreversible dispatch claim,
+transactional simulator snapshot, restart-safe database coordinator, and final
+artifact-backed incident report:
 
 ```text
 NEW
@@ -108,13 +109,30 @@ approved record and inserts a unique operation for that approval. A claim is
 never leased, expired, or automatically reclaimed; its terminal outcome can
 advance only once to succeeded, failed, or indeterminate.
 
-Database-backed workflow execution nevertheless remains unavailable. The
-current simulator mutates process-local state, so its write cannot be committed
-atomically with PostgreSQL. Enabling the route now could leave a mutation with
-a rolled-back claim or invite replay after an uncertain crash. The API
-therefore returns `503` in database mode until a dispatch/finalization adapter
-can preserve the new one-way claim semantics end to end. The completed
-five-family path remains the deterministic in-memory local demo.
+Database-backed workflow execution is now implemented. A singleton,
+schema-versioned simulator snapshot and stable runtime epoch are persisted in
+the database. Completion locks the workflow, approval, operation scope, and
+simulator state; persists the exact mutation and one-way operation outcome; and
+uses compare-and-swap checks to reject stale writers. A process restart
+rehydrates both the workflow and simulator state. Once dispatch may have
+started, a claim is never made reusable; uncertain outcomes remain
+`indeterminate` and require reconciliation.
+
+## Final incident report
+
+The read-only report endpoint is available only after the workflow reaches
+`RESOLVED`, `ESCALATED`, or `FAILED`. It assembles a versioned report from the
+persisted ticket, workflow transitions, evidence, diagnosis, remediation plan,
+approval, tool-call audit, verification, and (in database mode) durable
+operation claim. It does not generate a fresh narrative or infer missing
+facts.
+
+Before returning, the assembler cross-validates ticket ownership, the complete
+ordered transition sequence, cited evidence IDs, approval payload digest,
+remediation audit, fresh verification revision, and operation-claim outcome.
+Non-terminal work returns `409`; inconsistent artifacts return `503` rather
+than a partial or invented report. Terminal reports survive database process
+restart.
 
 ## Failure handling
 
@@ -130,9 +148,14 @@ five-family path remains the deterministic in-memory local demo.
 | Remediation result violates its exact contract | Escalate |
 | Verification is stale, mixed-revision, or fails thresholds | Never resolve; escalate |
 
-## Model and prompt version
+## Optional model advisory
 
-The implemented path is deterministic and has no model prompt or token use.
-Future providers must sit behind the existing interface, emit the same strict
-artifacts, retain deterministic tests, and record provider, model, and prompt
-version. No API-key-billed provider is authorized.
+The authoritative workflow remains deterministic and has no model or token
+dependency. An optional authenticated Ollama advisory can review an
+already-investigated `AWAITING_APPROVAL` workflow. The adapter accepts only the
+loopback HTTP `/api/chat` endpoint, is disabled by default, and returns a strict
+schema that must agree with the deterministic diagnosis, supplied evidence,
+and allowed remediation. It cannot approve, dispatch, verify, or transition
+the workflow. The adapter was not run in the verified environment because no
+local Ollama installation was present. No API-key-billed provider is
+authorized.

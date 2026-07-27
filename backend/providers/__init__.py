@@ -1,5 +1,7 @@
 """Provider-neutral structured-generation boundary."""
 
+from .advisory import AdvisoryBusyError, WorkflowAdvisory, WorkflowAdvisoryService
+from .ollama import OllamaProviderConfig, OllamaStructuredProvider, OllamaTransport
 from .structured import (
     EscalationReason,
     OutputPolicy,
@@ -19,7 +21,11 @@ from .structured import (
 )
 
 __all__ = [
+    "AdvisoryBusyError",
     "EscalationReason",
+    "OllamaProviderConfig",
+    "OllamaStructuredProvider",
+    "OllamaTransport",
     "OutputPolicy",
     "PolicyInvalidOutputError",
     "ProviderBoundaryError",
@@ -34,4 +40,6 @@ __all__ = [
     "StructuredGenerationRequest",
     "StructuredGenerationResult",
     "StructuredProvider",
+    "WorkflowAdvisory",
+    "WorkflowAdvisoryService",
 ]

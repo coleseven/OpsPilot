@@ -7,8 +7,10 @@ infrastructure. Every instance starts from the same fixed IDs, timestamps,
 assets, DNS records, services, ports, metrics, processes, tickets, runbooks, and
 events.
 
-The current implementation is process-local and in-memory. Persistence and API
-coordination are Phase 2 work.
+The same deterministic core supports two storage modes. With no database URL,
+state is process-local and in-memory. Database mode persists a strict,
+schema-versioned snapshot and runtime epoch, uses transactional
+compare-and-swap updates, and rehydrates state across API process restart.
 
 ## Assets
 
@@ -68,4 +70,3 @@ tests and deterministic setup only.
 - Reset before every injected fault
 - Defensive copies for returned ticket/event data
 - Bounded allowlisted remediation behavior
-

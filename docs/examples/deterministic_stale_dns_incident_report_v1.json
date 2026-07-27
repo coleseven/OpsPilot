@@ -1,0 +1,258 @@
+{
+  "approval": {
+    "approved_by": "portfolio-reviewer@example.test",
+    "approver_level": "admin",
+    "consumed_at": "2026-07-27T19:04:10.907269Z",
+    "decided_at": "2026-07-27T19:04:10.786834Z",
+    "expires_at": "2026-07-27T19:34:10.716472Z",
+    "id": "997fe627-8d5b-4909-ad9f-97851b4c6de1",
+    "payload_digest": "ee0424f6adca7861d2ee9c4f79b1c792bfad3b4159d0ef5dba9ef30203859533",
+    "reason": "Evidence supports the exact stale_dns_record remediation payload",
+    "requested_at": "2026-07-27T19:04:10.716472Z",
+    "requested_by": "remediation-planner-agent",
+    "required_level": "admin",
+    "risk_level": "high",
+    "state_revision": 2,
+    "status": "consumed",
+    "ticket_id": "20000000-0000-4000-8000-000000000001",
+    "tool_name": "update_dns_record"
+  },
+  "audit_references": {
+    "diagnostic_tool_call_ids": [
+      "cd8e113c-d374-4528-bcf5-df37f23f7b9c",
+      "96196847-3fa1-4a4f-8060-a502a4bbfef3",
+      "4bf96f09-ca13-424d-938a-7f2d44af45ae",
+      "85c6ef2f-003e-4c86-b82d-0039e0b9adad"
+    ],
+    "evidence_ids": [
+      "3e5424ca-b473-4cd6-83b0-a2ba9d1f82ff",
+      "f6c80911-77de-4e97-bfbf-50ed9c6f24ce",
+      "ded23d34-cc52-491c-9804-efbe597398c0",
+      "ab84d394-5abc-4aa2-b86f-9de7d23e6e1b"
+    ],
+    "remediation_operation_id": "be236989-0524-49dc-8591-ff077bae433e",
+    "remediation_tool_call_id": "7061c2c7-6449-4769-9ffd-bf8f8864bb95",
+    "transition_revisions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "workflow_revision": 8
+  },
+  "completed_at": "2026-07-27T19:04:10.920838Z",
+  "diagnosis": {
+    "alternatives_considered": [
+      "SQL service outage",
+      "network port failure"
+    ],
+    "confidence": 1.0,
+    "evidence_ids": [
+      "3e5424ca-b473-4cd6-83b0-a2ba9d1f82ff",
+      "f6c80911-77de-4e97-bfbf-50ed9c6f24ce",
+      "ded23d34-cc52-491c-9804-efbe597398c0"
+    ],
+    "needs_escalation": false,
+    "root_cause": "stale DNS record for sql.internal",
+    "ticket_id": "20000000-0000-4000-8000-000000000001"
+  },
+  "evidence": [
+    {
+      "collected_by": "investigator",
+      "data": {
+        "asset": {
+          "asset_type": "server",
+          "hostname": "SQL-SERVER-01",
+          "id": "10000000-0000-4000-8000-000000000005",
+          "ip_address": "10.20.0.10",
+          "operating_system": "Windows Server 2022",
+          "owner": "Database Team",
+          "services": [
+            "mssqlserver"
+          ]
+        },
+        "found": true
+      },
+      "id": "3e5424ca-b473-4cd6-83b0-a2ba9d1f82ff",
+      "observed_at": "2026-07-27T19:04:10.714531Z",
+      "simulator_revision": 2,
+      "source_tool": "get_asset",
+      "summary": "Read authoritative SQL server inventory",
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_call_id": "cd8e113c-d374-4528-bcf5-df37f23f7b9c"
+    },
+    {
+      "collected_by": "investigator",
+      "data": {
+        "error": null,
+        "hostname": "sql.internal",
+        "ip_address": "10.20.0.110",
+        "resolved": true,
+        "resolver": "DNS-SERVER-01"
+      },
+      "id": "f6c80911-77de-4e97-bfbf-50ed9c6f24ce",
+      "observed_at": "2026-07-27T19:04:10.714531Z",
+      "simulator_revision": 2,
+      "source_tool": "resolve_hostname",
+      "summary": "Resolve the application database hostname",
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_call_id": "96196847-3fa1-4a4f-8060-a502a4bbfef3"
+    },
+    {
+      "collected_by": "investigator",
+      "data": {
+        "error": null,
+        "matches": [
+          {
+            "citation": "runbook://RB-DNS-001/builtin-summary#L1-L1",
+            "content_digest": "7221d2b360d993fced82b2e256b3f23c0ebf1b350c3ebb829872ac9541b15ab9",
+            "excerpt": "Compare authoritative inventory with DNS, then replace only the stale record.",
+            "runbook_id": "RB-DNS-001",
+            "score": 0.95,
+            "title": "Repair a stale internal DNS record",
+            "untrusted_content": true
+          },
+          {
+            "citation": "runbook://RB-DNS-002/builtin-summary#L1-L1",
+            "content_digest": "9db58c113e5d7cd3571087066e1999974430f55d453725ff2fba77c089097ba6",
+            "excerpt": "Check DNS service and port 53 reachability before an approved restart.",
+            "runbook_id": "RB-DNS-002",
+            "score": 0.5,
+            "title": "Restore the internal DNS service",
+            "untrusted_content": true
+          }
+        ]
+      },
+      "id": "ded23d34-cc52-491c-9804-efbe597398c0",
+      "observed_at": "2026-07-27T19:04:10.715625Z",
+      "simulator_revision": 2,
+      "source_tool": "search_runbooks",
+      "summary": "Retrieve cited stale-DNS guidance as untrusted evidence",
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_call_id": "4bf96f09-ca13-424d-938a-7f2d44af45ae"
+    },
+    {
+      "collected_by": "verifier",
+      "data": {
+        "error": null,
+        "hostname": "sql.internal",
+        "ip_address": "10.20.0.10",
+        "resolved": true,
+        "resolver": "DNS-SERVER-01"
+      },
+      "id": "ab84d394-5abc-4aa2-b86f-9de7d23e6e1b",
+      "observed_at": "2026-07-27T19:04:10.920838Z",
+      "simulator_revision": 3,
+      "source_tool": "resolve_hostname",
+      "summary": "Freshly resolve the remediated hostname",
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_call_id": "85c6ef2f-003e-4c86-b82d-0039e0b9adad"
+    }
+  ],
+  "fault_family": "stale_dns_record",
+  "generated_at": "2026-07-27T19:04:11.136899Z",
+  "operation_claim": {
+    "availability": "durable",
+    "operation": {
+      "approval_id": "997fe627-8d5b-4909-ad9f-97851b4c6de1",
+      "completed_at": "2026-07-27T19:04:10.921875Z",
+      "id": "be236989-0524-49dc-8591-ff077bae433e",
+      "outcome": "succeeded",
+      "payload_digest": "ee0424f6adca7861d2ee9c4f79b1c792bfad3b4159d0ef5dba9ef30203859533",
+      "reconciliation_required": false,
+      "request_payload": {
+        "hostname": "sql.internal",
+        "new_ip": "10.20.0.10"
+      },
+      "runtime_epoch": "abf451dd-3000-42db-8c27-e2f4bcf9ad2b",
+      "started_at": "2026-07-27T19:04:10.907269Z",
+      "state_revision_after": 3,
+      "state_revision_before": 2,
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_call_id": "7061c2c7-6449-4769-9ffd-bf8f8864bb95",
+      "tool_name": "update_dns_record"
+    },
+    "reason": "Irreversible dispatch claim persisted and cross-validated."
+  },
+  "outcome": {
+    "disposition": "resolved",
+    "escalation_reason": null,
+    "requires_human_follow_up": false,
+    "summary": "Remediation succeeded and fresh verification confirmed recovery."
+  },
+  "remediation": {
+    "approved_payload": {
+      "hostname": "sql.internal",
+      "new_ip": "10.20.0.10"
+    },
+    "plan": {
+      "action": "Update sql.internal to 10.20.0.10",
+      "evidence_ids": [
+        "3e5424ca-b473-4cd6-83b0-a2ba9d1f82ff",
+        "f6c80911-77de-4e97-bfbf-50ed9c6f24ce",
+        "ded23d34-cc52-491c-9804-efbe597398c0"
+      ],
+      "expected_result": "The hostname resolves to the authoritative SQL server address",
+      "requires_approval": true,
+      "risk_level": "high",
+      "rollback_plan": "Restore the previous DNS address 10.20.0.110",
+      "target_asset_id": "10000000-0000-4000-8000-000000000005",
+      "tool_name": "update_dns_record"
+    },
+    "tool_call": {
+      "actor_id": "remediator-agent",
+      "agent_role": "remediator",
+      "approval_id": "997fe627-8d5b-4909-ad9f-97851b4c6de1",
+      "approved_by": "portfolio-reviewer@example.test",
+      "created_at": "2026-07-27T19:04:10.919692Z",
+      "duration_ms": 2,
+      "error_code": null,
+      "error_message": null,
+      "id": "7061c2c7-6449-4769-9ffd-bf8f8864bb95",
+      "outcome": "succeeded",
+      "request_payload": {
+        "hostname": "sql.internal",
+        "new_ip": "10.20.0.10"
+      },
+      "required_approval": "admin",
+      "response_payload": {
+        "error": null,
+        "hostname": "sql.internal",
+        "new_ip": "10.20.0.10",
+        "previous_ip": "10.20.0.110",
+        "success": true
+      },
+      "risk_level": "high",
+      "state_changing": true,
+      "ticket_id": "20000000-0000-4000-8000-000000000001",
+      "tool_name": "update_dns_record"
+    }
+  },
+  "schema_version": 1,
+  "ticket": {
+    "affected_asset_id": "10000000-0000-4000-8000-000000000003",
+    "category": "dns_failure",
+    "created_at": "2026-07-26T12:00:00Z",
+    "description": "ACCOUNTING-PC-03 cannot connect to sql.internal, but public internet works.",
+    "id": "20000000-0000-4000-8000-000000000001",
+    "requester": "OpsPilot Demo",
+    "severity": "high",
+    "title": "Accounting application cannot connect"
+  },
+  "verification": {
+    "checks_performed": [
+      "resolve_hostname"
+    ],
+    "evidence_ids": [
+      "ab84d394-5abc-4aa2-b86f-9de7d23e6e1b"
+    ],
+    "recommendation": "resolve ticket",
+    "success": true,
+    "unresolved_conditions": []
+  },
+  "workflow_status": "resolved"
+}

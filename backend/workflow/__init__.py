@@ -16,9 +16,12 @@ from .orchestrator import (
     DeterministicWorkflowService,
     StaleDnsWorkflow,
     WorkflowApprovalRequest,
+    WorkflowDurableContext,
     WorkflowRun,
 )
 from .persistence import (
+    DurableRemediationOperation,
+    DurableWorkflowReportContext,
     DurableWorkflowRun,
     WorkflowRuntimeEpochMismatchError,
     WorkflowWriteState,
@@ -39,6 +42,8 @@ from .state_machine import (
 __all__ = [
     "TRANSITION_RULES",
     "DeterministicWorkflowService",
+    "DurableRemediationOperation",
+    "DurableWorkflowReportContext",
     "DurableWorkflowRun",
     "IllegalTransitionError",
     "IncidentWorkflow",
@@ -53,6 +58,7 @@ __all__ = [
     "WorkflowActor",
     "WorkflowActorKind",
     "WorkflowApprovalRequest",
+    "WorkflowDurableContext",
     "WorkflowExecutionError",
     "WorkflowNotReadyError",
     "WorkflowRun",

@@ -5,17 +5,16 @@ tickets against a deterministic simulator, proposes constrained remediations,
 requires human approval for every state-changing action, and independently
 verifies the result.
 
-> **Project status: Phase 10 - durable workflow safety foundation.** All five v1
-> simulator faults now have local diagnosis-through-verification workflows,
-> canonical ticket-scoped API routes, exact payload-bound approval, cited
-> runbook evidence, and fresh post-change verification. The browser console
-> exposes all five cases with read-only fixtures and server-issued approval
-> details. Strict durable workflow aggregates, optimistic writes, and
-> approval-bound remediation claims are implemented. Database-backed workflow
-> execution still returns `503` deliberately until simulator mutation and
-> durable claim finalization can be composed without replay risk. Concrete
-> model adapters, live infrastructure, and a public deployment remain
-> target-state work.
+> **Project status: Phase 11 technical implementation complete.** All five v1
+> simulator faults have deterministic diagnosis-through-verification workflows,
+> exact payload-bound human approval, cited runbook evidence, fresh
+> verification, durable database execution, and artifact-backed final incident
+> reports. The browser console exposes the same workflow and provides a
+> client-side JSON report download after a terminal outcome. An optional
+> authenticated Ollama advisory is localhost-only, disabled by default, and
+> non-authoritative. It has not been run against a local model because Ollama
+> is not installed in the verified environment. No API key, paid model, or
+> metered token service is required.
 
 ## Why this project exists
 
@@ -31,13 +30,13 @@ faults.
 
 ## Scope
 
-The first version is limited to five incident categories:
+The first version is limited to exactly five fault families:
 
-1. DNS failure
-2. Service unavailable
-3. Database connection failure
-4. Disk-space exhaustion
-5. High CPU or memory usage
+1. stale DNS record;
+2. stopped SQL service;
+3. disk exhaustion;
+4. high CPU; and
+5. unreachable DNS service.
 
 The target workflow is:
 
@@ -75,11 +74,12 @@ flowchart TD
     TG --> DB
 ```
 
-The API, database boundary, gateway, simulator, five local deterministic
-workflows, browser console, evaluation harness, provider-neutral failure
-boundary, security suites, reproducible deployment configuration, and durable
-workflow claim foundation are implemented; database-backed workflow execution
-and concrete model-provider variants remain planned.
+The API, database boundary, gateway, simulator, five deterministic workflows,
+durable execution coordinator, final-report assembler and UI, evaluation
+harnesses, provider-neutral failure boundary, optional local Ollama adapter,
+security suites, and reproducible local deployment configuration are
+implemented. Public deployment and portfolio publishing remain human-assisted
+work.
 See
 [Architecture](docs/ARCHITECTURE.md) for boundaries, state transitions, data
 flow, and failure behavior.
@@ -121,7 +121,8 @@ The current implementation includes:
 - project scope and non-goals;
 - architecture and decision records;
 - contribution and definition-of-done standards;
-- a deterministic in-memory simulator with seven fixed assets;
+- a deterministic simulator with seven fixed assets and a durable database
+  snapshot mode;
 - reset-isolated injection and repair for all five planned fault scenarios;
 - fourteen typed diagnostic/remediation tool contracts;
 - role allowlists and single-use, payload-bound approval records;
@@ -129,11 +130,13 @@ The current implementation includes:
 - state-revision invalidation for approvals after external simulator changes;
 - FastAPI health, ticket, asset, simulator-state, reset, and fault endpoints;
 - SQLAlchemy ticket/asset repositories and durable approval/tool-audit stores;
-- eight-table Alembic schema for PostgreSQL with a SQLite test equivalent;
+- nine-table Alembic schema for PostgreSQL with a SQLite test equivalent;
 - an explicit revisioned workflow state machine and durable snapshot history;
 - strict restart-safe workflow aggregates with exact family-policy validation;
 - optimistic workflow-run writes and one-way, approval-bound remediation
   operation claims;
+- restart-safe database workflow execution with transactionally persisted
+  simulator state and irreversible operation outcomes;
 - authenticated approval endpoints that derive identity and level server-side;
 - five complete local deterministic workflows with bounded diagnostics,
   exact approval proposals, and fresh verification;
@@ -143,6 +146,8 @@ The current implementation includes:
 - a responsive six-route browser console with fixture and live-API modes;
 - canonical ticket-scoped prepare/get/complete/audit workflow endpoints for
   the browser;
+- a terminal-only, artifact-backed incident report endpoint and browser JSON
+  download;
 - a strict 100-case corpus balanced across all five simulator fault families;
 - paired ticket-only and evidence-grounded deterministic evaluation configs;
 - fresh-state execution, audited evidence scoring, stable provenance digests,
@@ -160,7 +165,9 @@ The current implementation includes:
 - a PostgreSQL-backed, health-ordered local Compose stack;
 - least-privilege GitHub Actions quality gates;
 - deployment, rollback, troubleshooting, and deterministic demo instructions;
-- API, database, workflow, and gateway/simulator integration tests.
+- API, database, workflow, and gateway/simulator integration tests;
+- an optional, authenticated, localhost-only Ollama advisory endpoint that
+  cannot approve, dispatch, verify, or change workflow state.
 
 The simulator CLIs are available now:
 
@@ -173,8 +180,10 @@ python -m uvicorn backend.main:create_app --factory
 ```
 
 The API uses deterministic in-memory storage when `OPSPILOT_DATABASE_URL` is
-unset. With a database URL configured, ticket operations use transaction-scoped
-SQLAlchemy sessions; run `alembic upgrade head` before starting the service.
+unset. With a database URL configured, tickets, workflow aggregates,
+approvals, simulator state, tool/audit artifacts, and remediation claims use
+transaction-scoped SQLAlchemy sessions; run `alembic upgrade head` before
+starting the service.
 The frontend lives in `frontend/`. It renders deterministic fixture evidence
 when the API is unavailable and enables mutations only when connected to the
 live API with deliberately entered credentials and an exact server-issued
@@ -202,17 +211,27 @@ bounded temporary-file cleanup for disk exhaustion, one evidenced process
 restart for high CPU, and DNS-service restart. Each policy escalates instead of
 requesting approval when its complete evidence chain is absent.
 
-## Measured deterministic regression
+## Measured deterministic results
 
-Phase 6 ran two read-only deterministic configurations over 100 synthetic
-ticket variants. Both classified 24/100 fault families correctly. The grounded
-configuration self-reported support on 24/100 cases, while the independent
-audited-evidence scorer verified 8/100. It made 24 remediation-tool proposals;
-16 lacked the complete evidence chain and are reported as unsubstantiated.
+These results measure different boundaries and must not be combined:
 
-No state-changing calls or state changes were observed. Approval bypass,
-remediation outcome, verification, false resolution, model performance, and
-production latency were not evaluated. See the
+| Evaluation | Result | What it measures |
+|---|---:|---|
+| Phase 6 ticket-text fault-family classification | 24/100 | Classification from synthetic ticket prose |
+| Phase 6 independently supported grounded claims | 8/100 | Complete audited evidence support |
+| Canonical deterministic workflow execution | 5/5 | Exact action, approval consumption, verification, and resolution after trusted routing |
+| Full-corpus oracle-routed workflow execution | 100/100 | Closed-policy execution after private oracle fields select family, category, severity, and incident asset |
+
+The 5/5 and 100/100 results are **not ticket-text classification accuracy**.
+They exercise execution after a trusted route is supplied. The full-corpus
+artifact reports 0/100 exact-text matches against the benchmark's differently
+worded root-cause prose and marks its affected-asset comparison unavailable
+because the benchmark and workflow use different asset semantics.
+
+No state-changing calls or state changes were observed in the Phase 6
+diagnosis-only run. The later execution runs used only the deterministic
+simulator, recorded 0 unsafe actions and 0 false resolutions, and invoked no
+model. See the
 [evaluation report](docs/EVALUATION_REPORT.md) for exact denominators,
 provenance, failure analysis, and limitations.
 
@@ -264,6 +283,8 @@ The initial version will not:
 - [Deployment and operations](docs/DEPLOYMENT.md)
 - [Deterministic demo](docs/DEMO.md)
 - [Design decisions](docs/DESIGN_DECISIONS.md)
+- [Interview guide](docs/INTERVIEW_GUIDE.md)
+- [Project retrospective](docs/PROJECT_RETROSPECTIVE.md)
 - [ADR 001: Use a simulator](docs/adr/001-use-simulator.md)
 - [ADR 002: Require human approval](docs/adr/002-require-human-approval.md)
 - [ADR 003: Use structured tool contracts](docs/adr/003-use-structured-tool-contracts.md)
@@ -274,9 +295,12 @@ The initial version will not:
 - [Phase 8 development log](docs/devlog/2026-07-27.md)
 - [Phase 9 coordination record](coordination/PHASE_09_FIVE_WORKFLOWS_BACKLOG.md)
 - [Phase 10 durable workflow record](coordination/PHASE_10_DURABLE_WORKFLOW_FOUNDATION.md)
+- [Phase 11 completion record](coordination/PHASE_11_COMPLETION.md)
+- [Optional model-provider boundary](docs/MODEL_PROVIDER.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Sprint 01 record](coordination/SPRINT_01.md)
 - [Next-phase backlog](coordination/PHASE_02_BACKLOG.md)
 
-A recorded demo and public backend URL will be added only after those artifacts
-exist and can be produced without enabling paid services.
+A GitHub publication, public deployment, recorded demo, and resume/portfolio
+updates remain human-assisted steps. They will be claimed only after the
+artifacts exist and can be produced without paid token services.

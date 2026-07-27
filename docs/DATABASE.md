@@ -15,6 +15,7 @@ and PostgreSQL in deployed environments. UUID columns use SQLAlchemy's portable
 | `workflow_states` | Revisioned workflow-state snapshots per ticket |
 | `workflow_runs` | Complete current workflow aggregate and optimistic revision |
 | `remediation_operations` | Irreversible approval-bound dispatch claim and outcome |
+| `simulator_states` | Singleton schema-versioned simulator snapshot and runtime epoch |
 | `audit_events` | Append-only security and workflow history |
 
 `tickets` owns the incident lifecycle. The other tables reference it with
@@ -51,6 +52,21 @@ may have started, a crash cannot make the approval reusable. Terminal outcomes
 are one-way, and an uncertain result is marked `indeterminate` with
 reconciliation required.
 
+`simulator_states` persists one strict simulator snapshot with its schema
+version, monotonic state revision, and stable runtime epoch. Database-mode
+diagnostics load this snapshot; controls and workflow remediations lock it and
+require every mutation to advance the revision exactly once. Compare-and-swap
+updates reject stale writers. The durable workflow coordinator commits
+simulator state, workflow context, approval consumption, tool/audit artifacts,
+and remediation-operation outcome as one unit of work, allowing workflows and
+final reports to survive process restart.
+
+Final incident reports are assembled read-only from these durable source
+records rather than stored as a second narrative copy. The assembler verifies
+the complete workflow revision sequence, evidence ownership, approval digest,
+tool call, verification revision, and operation claim before returning a
+report.
+
 ## Transactions
 
 `session_scope()` commits the complete unit of work or rolls it back when any
@@ -76,4 +92,4 @@ alembic upgrade head
 
 Set the Alembic `sqlalchemy.url` from deployment configuration rather than
 committing credentials. The current head is
-`0002_durable_workflow_runs`.
+`0003_durable_simulator_state`.

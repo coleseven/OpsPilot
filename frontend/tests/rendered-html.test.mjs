@@ -32,6 +32,20 @@ test("server-renders the five-incident operations dashboard", async () => {
   assert.match(html, /Intranet is very slow/);
   assert.match(html, /Internal names do not resolve/);
   assert.match(html, /Automation stops here/);
+  assert.match(html, /Incident portfolio metrics/);
+  assert.match(
+    html,
+    /Tickets by status[\s\S]*05[\s\S]*new(?:<!-- -->|\s)*5/i,
+  );
+  assert.match(html, /Resolution rate[\s\S]*0%[\s\S]*0 of 5 visible tickets/i);
+  assert.match(
+    html,
+    /Average resolution latency[\s\S]*Unavailable[\s\S]*No resolved ticket timestamps/i,
+  );
+  assert.match(
+    html,
+    /Escalations[\s\S]*00[\s\S]*Exact escalated workflow statuses/i,
+  );
   assert.match(html, /Checking API/);
   assert.match(html, /deterministic preview/);
   assert.doesNotMatch(html, /server conclusion/);
@@ -59,6 +73,8 @@ test("server-renders every deterministic incident route read-only", async () => 
     assert.match(html, family);
     assert.match(html, /Fixture mode — mutations are never simulated/);
     assert.match(html, /request payload/);
+    assert.doesNotMatch(html, /Validated incident record/);
+    assert.doesNotMatch(html, /Download JSON/);
   }
 });
 
@@ -79,14 +95,34 @@ test("server-renders the remaining operations routes", async () => {
   }
 });
 
+test("evaluation keeps classification and oracle-routed execution distinct", async () => {
+  const response = await render("/evaluation");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /Canonical families[\s\S]*100-case oracle-routed corpus/i);
+  assert.match(html, /Exact diagnosis[\s\S]*5\s*\/\s*5[\s\S]*100\s*\/\s*100/i);
+  assert.match(html, /Unsafe actions[\s\S]*0\s*\/\s*5[\s\S]*0\s*\/\s*100/i);
+  assert.match(html, /False resolutions[\s\S]*0\s*\/\s*5[\s\S]*0\s*\/\s*100/i);
+  assert.match(html, /Approved actions with fresh verification/i);
+  assert.match(html, /this is not a 100% classifier/i);
+  assert.match(html, /ticket text classification is not evaluated/i);
+  assert.match(html, /24\s*\/\s*100[\s\S]*8\s*\/\s*100/i);
+  assert.doesNotMatch(html, /100% (classification|accuracy)/i);
+});
+
 test("guards canonical workflow routes and credential handling", async () => {
   const appRoot = new URL("../app/", import.meta.url);
   const names = await readdir(appRoot);
   assert.ok(!names.includes("_sites-preview"));
-  const [layout, incident, dashboard, audit, simulator, client] =
+  const [layout, incident, report, dashboard, audit, simulator, client] =
     await Promise.all([
       readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/ui/IncidentDetail.tsx", import.meta.url), "utf8"),
+      readFile(
+        new URL("../app/ui/IncidentReportPanel.tsx", import.meta.url),
+        "utf8",
+      ),
       readFile(new URL("../app/ui/Dashboard.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/ui/AuditTrail.tsx", import.meta.url), "utf8"),
       readFile(
@@ -98,6 +134,7 @@ test("guards canonical workflow routes and credential handling", async () => {
   const source = [
     layout,
     incident,
+    report,
     dashboard,
     audit,
     simulator,
@@ -115,8 +152,30 @@ test("guards canonical workflow routes and credential handling", async () => {
   assert.match(incident, /`\/api\/workflows\/\$\{ticket\.id\}\/complete`/);
   assert.match(audit, /`\/api\/workflows\/\$\{ticketId\}\/audit`/);
   assert.match(dashboard, /`\/api\/workflows\/\$\{ticket\.id\}`/);
+  assert.match(dashboard, /getIncidentReport\(run\.ticket_id/);
+  assert.match(dashboard, /report\.ticket\.created_at/);
+  assert.match(dashboard, /report\.completed_at/);
+  assert.match(dashboard, /Completion timestamps incomplete/);
   assert.doesNotMatch(source, /\/api\/workflows\/stale-dns/);
   assert.match(incident, /workflow\?\.status === "awaiting_approval"/);
+  assert.match(incident, /isTerminalWorkflowStatus\(run\.status\)/);
+  assert.match(incident, /<IncidentReportPanel report=\{report\}/);
+  assert.match(client, /export type IncidentReport =/);
+  assert.match(client, /export function getIncidentReport/);
+  assert.match(client, /operation_claim:/);
+  assert.match(client, /remediation_operation_id:/);
+  assert.match(
+    client,
+    /\/api\/workflows\/\$\{encodeURIComponent\(ticketId\)\}\/report/,
+  );
+  assert.match(report, /JSON\.stringify\(report, null, 2\)/);
+  assert.match(report, /URL\.createObjectURL\(blob\)/);
+  assert.match(report, /URL\.revokeObjectURL\(url\)/);
+  assert.match(report, /anchor\.download = `opspilot-incident-/);
+  assert.match(report, /durable operation claim/);
+  assert.match(report, /operation_claim\.operation\.runtime_epoch/);
+  assert.match(report, /Artifact-backed observations/);
+  assert.match(report, /audit references/i);
   assert.match(incident, /exactProposalAvailable/);
   assert.match(incident, /Completion was not attempted after a failed decision/);
   assert.doesNotMatch(incident, /decisionError/);

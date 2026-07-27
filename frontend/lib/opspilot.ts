@@ -77,6 +77,161 @@ export type WorkflowRun = {
   escalation_reason: string | null;
 };
 
+export type IncidentReportStatus = "resolved" | "escalated" | "failed";
+export type AgentRole =
+  | "triage"
+  | "investigator"
+  | "remediation_planner"
+  | "remediator"
+  | "verifier";
+export type RiskLevel = "none" | "low" | "medium" | "high" | "critical";
+export type ApprovalLevel = "none" | "operator" | "admin";
+export type ApprovalStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "consumed"
+  | "expired";
+export type ToolCallOutcome =
+  | "succeeded"
+  | "failed"
+  | "indeterminate"
+  | "denied"
+  | "invalid";
+
+export type IncidentEvidenceRecord = {
+  id: string;
+  ticket_id: string;
+  tool_call_id: string;
+  source_tool: string;
+  collected_by: AgentRole;
+  simulator_revision: number;
+  observed_at: string;
+  summary: string;
+  data: Record<string, unknown>;
+};
+
+export type IncidentDiagnosis = {
+  ticket_id: string;
+  root_cause: string;
+  confidence: number;
+  evidence_ids: string[];
+  alternatives_considered: string[];
+  needs_escalation: boolean;
+};
+
+export type IncidentRemediationPlan = {
+  action: string;
+  target_asset_id: string;
+  tool_name: string;
+  risk_level: RiskLevel;
+  expected_result: string;
+  rollback_plan: string;
+  requires_approval: boolean;
+  evidence_ids: string[];
+};
+
+export type IncidentToolCall = {
+  id: string;
+  ticket_id: string;
+  agent_role: AgentRole;
+  actor_id: string;
+  tool_name: string;
+  request_payload: Record<string, unknown>;
+  response_payload: Record<string, unknown>;
+  duration_ms: number;
+  state_changing: boolean;
+  risk_level: RiskLevel;
+  required_approval: ApprovalLevel;
+  approval_id: string | null;
+  approved_by: string | null;
+  outcome: ToolCallOutcome;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+};
+
+export type IncidentApproval = {
+  id: string;
+  ticket_id: string;
+  tool_name: string;
+  payload_digest: string;
+  risk_level: RiskLevel;
+  required_level: ApprovalLevel;
+  state_revision: number | null;
+  requested_by: string;
+  reason: string;
+  status: ApprovalStatus;
+  approved_by: string | null;
+  approver_level: ApprovalLevel | null;
+  requested_at: string;
+  decided_at: string | null;
+  expires_at: string;
+  consumed_at: string | null;
+};
+
+export type IncidentVerification = {
+  success: boolean;
+  checks_performed: string[];
+  evidence_ids: string[];
+  unresolved_conditions: string[];
+  recommendation: string;
+};
+
+export type DurableRemediationOperation = {
+  id: string;
+  ticket_id: string;
+  approval_id: string;
+  tool_name: string;
+  request_payload: Record<string, unknown>;
+  payload_digest: string;
+  runtime_epoch: string;
+  state_revision_before: number;
+  state_revision_after: number | null;
+  outcome: "claimed" | "succeeded" | "failed" | "indeterminate";
+  reconciliation_required: boolean;
+  tool_call_id: string | null;
+  started_at: string;
+  completed_at: string | null;
+};
+
+export type IncidentReport = {
+  schema_version: 1;
+  ticket: Omit<Ticket, "status">;
+  fault_family: FaultFamily;
+  workflow_status: IncidentReportStatus;
+  diagnosis: IncidentDiagnosis | null;
+  evidence: IncidentEvidenceRecord[];
+  remediation: {
+    plan: IncidentRemediationPlan;
+    approved_payload: Record<string, unknown>;
+    tool_call: IncidentToolCall | null;
+  } | null;
+  approval: IncidentApproval | null;
+  verification: IncidentVerification | null;
+  operation_claim: {
+    availability: "durable" | "not_applicable" | "unavailable";
+    reason: string;
+    operation: DurableRemediationOperation | null;
+  };
+  outcome: {
+    disposition: IncidentReportStatus;
+    summary: string;
+    requires_human_follow_up: boolean;
+    escalation_reason: string | null;
+  };
+  audit_references: {
+    workflow_revision: number;
+    transition_revisions: number[];
+    evidence_ids: string[];
+    diagnostic_tool_call_ids: string[];
+    remediation_tool_call_id: string | null;
+    remediation_operation_id: string | null;
+  };
+  completed_at: string;
+  generated_at: string;
+};
+
 export type WorkflowAudit = {
   ticket_id: string;
   evidence: WorkflowRun["evidence"];
@@ -343,6 +498,22 @@ export async function getJson<T>(
     throw new ApiResponseError(await errorMessage(response), response.status);
   }
   return response.json() as Promise<T>;
+}
+
+export function isTerminalWorkflowStatus(
+  status: string | null | undefined,
+): status is IncidentReportStatus {
+  return status === "resolved" || status === "escalated" || status === "failed";
+}
+
+export function getIncidentReport(
+  ticketId: string,
+  signal?: AbortSignal,
+): Promise<IncidentReport> {
+  return getJson<IncidentReport>(
+    `/api/workflows/${encodeURIComponent(ticketId)}/report`,
+    signal,
+  );
 }
 
 export async function readJson<T>(
