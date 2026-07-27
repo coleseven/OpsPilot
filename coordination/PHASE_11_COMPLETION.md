@@ -67,7 +67,7 @@ python -m pytest
 - Ruff: passed.
 - Format check: 179 files already formatted.
 - Mypy: no issues in 77 source files.
-- Pytest: 433 passed.
+- Pytest: 434 passed.
 - Coverage: 85.59% across `backend` and `simulator`, above the 80% gate.
 
 The already-installed frontend dependencies were used directly because the

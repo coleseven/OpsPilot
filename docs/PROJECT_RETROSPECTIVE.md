@@ -248,7 +248,7 @@ The recorded local handoff gate passed:
 
 - Ruff and formatting checks;
 - Mypy over 77 source files;
-- 433 Pytest tests with 85.59% coverage across `backend` and `simulator`;
+- 434 Pytest tests with 85.59% coverage across `backend` and `simulator`;
 - frontend TypeScript, lint, and production build checks;
 - 5 rendered frontend tests; and
 - all five durable PostgreSQL workflows with an API restart after approval,

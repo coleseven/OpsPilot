@@ -138,3 +138,14 @@ def test_optional_ollama_provider_is_explicit_and_local_only() -> None:
         approver_level="admin",
     )
     assert settings.ollama_endpoint == "http://127.0.0.1:11434/api/chat"
+
+
+def test_disabled_provider_treats_empty_ollama_model_as_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPSPILOT_MODEL_PROVIDER", "disabled")
+    monkeypatch.setenv("OPSPILOT_OLLAMA_MODEL", "")
+
+    settings = Settings.from_env()
+
+    assert settings.ollama_model is None

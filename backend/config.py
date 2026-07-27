@@ -40,6 +40,7 @@ class Settings(ContractModel):
         "approver_token",
         "approver_actor_id",
         "approver_level",
+        "ollama_model",
         mode="before",
     )
     @classmethod
