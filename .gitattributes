@@ -1,1 +1,2 @@
-evaluations/**/*.json text eol=lf
+evaluations/benchmark_v1.json text eol=crlf
+evaluations/configs/deterministic_workflow_e2e_v1.json text eol=lf
