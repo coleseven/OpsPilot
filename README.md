@@ -1,11 +1,11 @@
-# OpsPilot
+# SecOpsPilot
 
-[![CI](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml)
+[![CI](https://github.com/coleseven/SecOpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/coleseven/SecOpsPilot/actions/workflows/ci.yml)
 
 **A human-gated IT operations copilot built to make every diagnosis, action,
 and outcome explainable.**
 
-OpsPilot investigates simulated IT incidents, collects typed evidence, proposes
+SecSecSecOpsPilot investigates simulated IT incidents, collects typed evidence, proposes
 a bounded remediation, waits for approval of the exact tool and payload, and
 then verifies the result with fresh evidence. The safety-critical workflow is
 deterministic and independently testable; no model or paid service is required.
@@ -15,15 +15,15 @@ Built as a portfolio project by
 
 > **Status:** v0.8.0 portfolio release candidate. The complete local stack,
 > all five v1 workflows, durable PostgreSQL state, evaluation suites, security
-> tests, browser console, and final incident reports are implemented. OpsPilot
+> tests, browser console, and final incident reports are implemented. SecSecOpsPilot
 > manages only its deterministic simulator and is not presented as a
 > production infrastructure manager.
 
-![OpsPilot dashboard showing a verified stale-DNS incident](docs/images/opspilot-dashboard.png)
+![SecOpsPilot dashboard showing a verified stale-DNS incident](docs/images/SecOpsPilot-dashboard.png)
 
-## Why OpsPilot is different
+## Why SecOpsPilot is different
 
-Many agent demos stop after generating a plausible answer. OpsPilot treats
+Many agent demos stop after generating a plausible answer. SecOpsPilot treats
 operational work as a controlled state transition:
 
 - diagnostics are read-only and role-allowlisted;
@@ -49,7 +49,7 @@ The investigator uses bounded diagnostic tools and cites the records that
 support its conclusion. The workflow outcome panel exposes the exact approved
 tool and request payload.
 
-![Live incident diagnosis and verified remediation](docs/images/opspilot-incident.png)
+![Live incident diagnosis and verified remediation](docs/images/SecOpsPilot-incident.png)
 
 ### 2. Assemble a validated incident record
 
@@ -57,14 +57,14 @@ A terminal report is available only after the backend cross-validates the
 workflow, approval, evidence, tool-call, operation-claim, and transition
 artifacts.
 
-![Validated final incident report](docs/images/opspilot-final-report.png)
+![Validated final incident report](docs/images/SecOpsPilot-final-report.png)
 
 ### 3. Preserve an immutable sequence
 
 The audit view combines evidence, workflow transitions, diagnostic calls,
 the state-changing call, and fresh verification in chronological order.
 
-![Ticket-aware immutable audit trail](docs/images/opspilot-audit.png)
+![Ticket-aware immutable audit trail](docs/images/SecOpsPilot-audit.png)
 
 ### 4. Keep evaluation claims scoped
 
@@ -72,7 +72,7 @@ Classification and workflow execution use separate measurements. The
 100-case execution result starts after trusted oracle routing and is never
 described as 100% ticket-classification accuracy.
 
-![Deterministic evaluation results](docs/images/opspilot-evaluation.png)
+![Deterministic evaluation results](docs/images/SecOpsPilot-evaluation.png)
 
 ### 5. Test the actual application boundary
 
@@ -80,7 +80,7 @@ The security suite exercises real typed-gateway write attempts and fresh
 simulator state. It reports deterministic containment without claiming
 untested live-model immunity.
 
-![Measured security-boundary results](docs/images/opspilot-security.png)
+![Measured security-boundary results](docs/images/SecOpsPilot-security.png)
 
 ## Supported incidents
 
@@ -176,8 +176,8 @@ No model API key or paid service is required.
 ### Start the complete stack
 
 ```powershell
-git clone https://github.com/coleseven/OpsPilot.git
-Set-Location OpsPilot
+git clone https://github.com/coleseven/SecOpsPilot.git
+Set-Location SecOpsPilot
 Copy-Item .env.example .env
 docker compose up -d --build --wait --wait-timeout 60
 docker compose ps --all
@@ -272,7 +272,7 @@ provider boundary, tool catalog, frontend guide, design decisions, and ADRs.
 
 ## Scope and limitations
 
-OpsPilot is a portfolio-grade simulator, not a production infrastructure
+SecOpsPilot is a portfolio-grade simulator, not a production infrastructure
 manager. It does not:
 
 - connect to real company systems;
