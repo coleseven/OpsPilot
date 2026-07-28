@@ -174,8 +174,8 @@ No model API key or paid service is required.
 ### Start the complete stack
 
 ```powershell
-git clone https://github.com/coleseven/opspilot.git
-Set-Location opspilot
+git clone https://github.com/coleseven/OpsPilot.git
+Set-Location OpsPilot
 Copy-Item .env.example .env
 docker compose up -d --build --wait --wait-timeout 60
 docker compose ps --all

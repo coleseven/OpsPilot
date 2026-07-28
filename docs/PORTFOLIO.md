@@ -5,7 +5,7 @@ story aligned. It is a publishing aid, not evidence of a public deployment.
 
 ## GitHub repository metadata
 
-**Recommended repository:** `coleseven/opspilot`
+**Recommended repository:** `coleseven/OpsPilot`
 
 **Description:**
 
@@ -129,7 +129,7 @@ ticket-classification accuracy.
 
 ## Publishing checklist
 
-1. Create a public GitHub repository named `opspilot` under `coleseven`.
+1. Create a public GitHub repository named `OpsPilot` under `coleseven`.
    Do not initialize it with a README, license, or `.gitignore` because those
    files already exist locally.
 2. Add the repository description and topics above.
@@ -138,7 +138,7 @@ ticket-classification accuracy.
 4. Add the remote and push:
 
    ```powershell
-   git remote add origin https://github.com/coleseven/opspilot.git
+   git remote add origin https://github.com/coleseven/OpsPilot.git
    git push -u origin main
    ```
 
@@ -147,7 +147,7 @@ ticket-classification accuracy.
 6. Add the Actions badge after the first green run:
 
    ```markdown
-   [![CI](https://github.com/coleseven/opspilot/actions/workflows/ci.yml/badge.svg)](https://github.com/coleseven/opspilot/actions/workflows/ci.yml)
+   [![CI](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml)
    ```
 
 7. Configure the dashboard screenshot as the repository social preview.
