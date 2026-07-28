@@ -1,5 +1,7 @@
 # OpsPilot
 
+[![CI](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/coleseven/OpsPilot/actions/workflows/ci.yml)
+
 **A human-gated IT operations copilot built to make every diagnosis, action,
 and outcome explainable.**
 
