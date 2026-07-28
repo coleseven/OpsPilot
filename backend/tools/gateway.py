@@ -8,7 +8,7 @@ import math
 import time
 from contextlib import suppress
 from datetime import datetime
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from uuid import UUID
 
 from pydantic import BaseModel, ValidationError
@@ -264,7 +264,7 @@ class ToolGateway:
                 "backend state_revision must be a non-negative integer",
                 details={"state_revision": repr(revision)},
             )
-        return revision
+        return cast(int, revision)
 
     async def _invoke(self, spec: ToolSpec, request: BaseModel) -> Any:
         try:
